@@ -526,14 +526,29 @@ THIN = ('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1" viewBox
 
 
 # ================================================================== small parts
+BTN_ICON = {"peekafold.com": "btn_book", "App Store": "btn_phone", "Google Play": "btn_play", "Foldy World": "btn_globe"}
+
+
 def button(label, dot):
     doc = Doc()
     f, size = BALOO_S, 21
     tw = font(f).width(label, size)
-    w, h = int(tw + 76), 60
+    ic = BTN_ICON.get(label)
+    has = ic and (SPR / f"{ic}.png").exists()
+    tx = 59 if has else 46
+    w, h = int(tw + tx + 30), 60
     body = (f'<g filter="url(#tag)"><rect x="6" y="6" width="{w - 12}" height="{h - 20}" rx="20" fill="{PAPER}"/></g>'
-            f'<rect x="6.75" y="6.75" width="{w - 13.5}" height="{h - 21.5}" rx="19.25" fill="none" stroke="{LINE}" stroke-width="1.5"/>'
-            f'<circle cx="30" cy="26" r="7" fill="{dot}"/>' + doc.text(label, f, size, 46, 33.5, INK))
+            f'<rect x="6.75" y="6.75" width="{w - 13.5}" height="{h - 21.5}" rx="19.25" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
+    if has:
+        _, iw0, _ = spr(ic, h=30)
+        pic, _, _ = place(ic, 34, 41.5, **({"w": 36} if iw0 > 36 else {"h": 30}))
+        body += f'<g class="wg">{pic}</g>'
+    else:
+        body += f'<circle cx="30" cy="26" r="7" fill="{dot}"/>'
+    body += doc.text(label, f, size, tx, 33.5, INK)
+    css = ("@keyframes wg{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}"
+           ".wg{transform-box:fill-box;transform-origin:50% 80%;animation:wg 3.2s ease-in-out infinite}")
+    return svg(doc, w, h, body, label, css), w
     return svg(doc, w, h, body, label), w
 
 
@@ -643,8 +658,8 @@ def header(key, narrow=False, style=None):
     tx = 46
     cy = by + bh / 2
     if num:
-        body += f'<path d="M{tx} {cy} l20 -20 l20 20 l-20 20z" fill="{C["lemon"]}"/>' + doc.text(num, BALOO, 18, tx + 20, cy + 6.5, "#2b2d5b", "middle")
-        tx += 56
+        body += f'<path d="M{tx} {cy} l27 -27 l27 27 l-27 27z" fill="{C["lemon"]}"/>' + doc.text(num, BALOO, 23, tx + 27, cy + 8.2, "#2b2d5b", "middle")
+        tx += 70
     else:
         body += (f'<circle cx="{tx + 11}" cy="{cy}" r="11" fill="{C["mint"]}" opacity=".35" class="ping"/>'
                  f'<circle cx="{tx + 11}" cy="{cy}" r="6" fill="#1f9d6b"/>')
@@ -673,7 +688,7 @@ def header(key, narrow=False, style=None):
 
 
 # ================================================================== about
-STATS = [("2", "STORES LIVE"), ("7", "APP LANGUAGES"), ("60+", "OSS PROJECTS"), (f"{DATA['calendar']['total'] / 1000:.1f}k", "CONTRIBUTIONS")]
+STATS = [("3", "APPS LIVE"), ("7", "APP LANGUAGES"), ("60+", "OSS PROJECTS"), (f"{DATA['calendar']['total'] / 1000:.1f}k", "CONTRIBUTIONS")]
 ABOUT_LINE = "I love making apps, start to finish."
 ABOUT_BODY_OLD = ("I build mobile apps end to end: the engine, the art pipeline, the store pages. Swift, Kotlin, React Native, "
               "Godot or the web, whatever the idea needs. Right now that idea is Peekafold, pop-up books for ages 3 to 5, "
@@ -842,8 +857,8 @@ def now_card(narrow=False):
 # ================================================================== universe cards
 CARDS = [("Peekafold", "Pop-up books where every page is a game. No ads.", "App Store + Google Play", "reading", C["bubblegum"], "site"),
          ("Foldy Toons", "Short cartoons: Foldy, a book, and a lot of trouble.", "New episodes on YouTube", "director", C["sky"], "youtube"),
-         ("Foldy Frenzy", "Swipe the way the arrow points. Fold it before the clock does.", "App Store · Android soon", "folding", C["tangerine"], "frenzy_ios"),
-         ("Foldy Freeze", "Tiptoe to the cookie jar. Freeze when the owl wakes up.", "App Store · Android soon", "sneak", C["lilac"], "freeze_ios")]
+         ("Foldy Frenzy", "Swipe the way the arrow points. Fold it before the clock does.", "App Store · Android soon", "folding", C["tangerine"], "frenzy_web"),
+         ("Foldy Freeze", "Tiptoe to the cookie jar. Freeze when the owl wakes up.", "App Store · Android soon", "sneak", C["lilac"], "freeze_web")]
 # each card: its painted plate (gen4) and where Foldy stands, in plate pixels (1536 x 1024)
 CARD_ART = {"Peekafold": dict(plate="card_peek2", foldy=(1000 + 150, 690, 400), shift=150),
             "Foldy Toons": dict(plate="card_toons2", foldy=(1010, 870, 480)),
