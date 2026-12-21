@@ -102,10 +102,11 @@ DEFS_L = DEFS
 
 def svg(doc, w, h, body, label, css="", vb=None):
     s = doc.svg(w, h, f"<style>{css}{REDUCED}</style>" + body, label, PAPER_DEFS + b2.SOFT + DEFS)
-    if vb:  # a window of a wider drawing (hero slices)
-        x0, x1 = vb
-        s = s.replace(f'viewBox="0 0 {w} {h}"', f'viewBox="{x0} 0 {x1 - x0} {h}"', 1)
-        s = s.replace(f'width="{w}"', f'width="{x1 - x0}"', 1)
+    if vb:  # a window of a wider drawing (hero slices; the sky strip and the ground slices also cut rows)
+        x0, x1 = vb[:2]
+        y0, y1 = vb[2:] if len(vb) == 4 else (0, h)
+        s = s.replace(f'viewBox="0 0 {w} {h}"', f'viewBox="{x0} {y0} {x1 - x0} {y1 - y0}"', 1)
+        s = s.replace(f'width="{w}" height="{h}"', f'width="{x1 - x0}" height="{y1 - y0}"', 1)
     return s
 
 
@@ -142,7 +143,7 @@ HEROES = {
               cuts=[0, 205, 378, 792, 966, 1200], phone=dict(oy=40, duck=600)),
     "B": dict(name="Pop-up meadow", oy=40, H=720, foldy=(600, 622, 214), duck=dict(y=262, h=108, dur=17),
               title=98, tags=dict(toons=(352, 560), freeze=(165, 690), peek=(600, 668), frenzy=(860, 556), oss=(1040, 690)),
-              owl=(166, 482, 118), hover=(1103, 236, 92), order=["freeze", "toons", "peek", "frenzy", "oss"],
+              owl=(166, 482, 118), sky=312, order=["freeze", "toons", "peek", "frenzy", "oss"],
               cuts=[0, 240, 470, 735, 950, 1200], phone=dict(oy=90, duck=250)),
     "C": dict(name="Banner sky", oy=100, H=700, foldy=(600, 598, 132), banner=True,
               tags=dict(toons=(118, 434), freeze=(345, 438), peek=(600, 436), frenzy=(870, 470), oss=(1080, 458)),
@@ -331,7 +332,7 @@ def foldy_cycle(season):
     return [(i, 1.8), (b, .12), (i, 1.2), (b, .12), (i, .3), (t, 1.1), (i, .9)]
 
 
-def season_decor(season, oy, xl=90, xr=1110, phone=False):
+def season_decor(season, oy, xl=90, xr=1110, phone=False, part=None, seam=None):
     """Scene dressing per season, in plate coordinates (xl, xr = the usable left and right edges)."""
     if season == "none":
         return "", ""
@@ -340,12 +341,20 @@ def season_decor(season, oy, xl=90, xr=1110, phone=False):
     if season == "christmas":
         css += ("@keyframes snow{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(860px) rotate(220deg)}}"
                 ".snow{transform-box:fill-box;transform-origin:center;animation:snow linear infinite}")
+        if part:  # flakes fade out just above the seam in the sky strip, and fade in just below it on the ground
+            t = (seam + oy + 100) / 920 * 100
+            fade = (f"0%{{opacity:1}}{t - 9:.1f}%{{opacity:1}}{t - .5:.1f}%{{opacity:0}}100%{{opacity:0}}" if part == "sky" else
+                    f"0%{{opacity:0}}{t + .5:.1f}%{{opacity:0}}{t + 9:.1f}%{{opacity:1}}100%{{opacity:1}}")
+            css += f"@keyframes snf{{{fade}}}.snf{{animation:snf linear infinite}}"
         for i in range(11):
             x = xl - 60 + (span + 120) * ((i * 0.618) % 1)
             s = 18 + (i * 7) % 20
             uri, w_, h_ = spr("decor_snowflake", h=s)
-            out.append(f'<g class="snow" style="animation-duration:{9 + i % 5 * 1.6:.1f}s;animation-delay:{-i * 1.3:.1f}s">'
-                       f'<image href="{uri}" x="{x:.0f}" y="{-oy - 40}" width="{w_:.0f}" height="{h_:.0f}" opacity=".95"/></g>')
+            st = f"animation-duration:{9 + i % 5 * 1.6:.1f}s;animation-delay:{-i * 1.3:.1f}s"
+            img = f'<image href="{uri}" x="{x:.0f}" y="{-oy - 40}" width="{w_:.0f}" height="{h_:.0f}" opacity=".95"/>'
+            if part:
+                img = f'<g class="snf" style="{st}">{img}</g>'
+            out.append(f'<g class="snow" style="{st}">{img}</g>')
         uri, w_, h_ = spr("decor_garland", w=300)
         if phone:  # the big name sits at the top on phones: no garlands there
             return "".join(out), css
@@ -379,17 +388,23 @@ def season_decor(season, oy, xl=90, xr=1110, phone=False):
     return "".join(out), css
 
 
-def scene(key, season, night, vb, oy, phone=False):
-    """Everything drawn in plate coordinates: plate, labels, Foldy, railing, duck, season."""
+def scene(key, season, night, vb, oy, phone=False, part=None):
+    """Everything drawn in plate coordinates: plate, labels, Foldy, railing, duck, season.
+    part: "sky" (the full-width top strip, where the duck flies) or "ground" (the clickable slices under it)."""
     h = HEROES[key]
     doc = Doc()
     css = ""
-    x0, x1 = vb
+    x0, x1 = vb[:2]
     if phone:
         po = h["phone"]["oy"]
         body = f'<image href="{plate_uri(key, night, PX0, PX1, po, po + 642)}" x="{PX0}" y="{po - oy}" width="{PX1 - PX0}" height="642" preserveAspectRatio="none"/>'
     else:
-        body = f'<image href="{plate_uri(key, night, x0, x1)}" x="{x0}" y="{-oy}" width="{x1 - x0}" height="800" preserveAspectRatio="none"/>'
+        if part:  # only the rows this picture shows (the plate is 800 tall, drawn from y = -oy)
+            ya, yb = (0, h["sky"]) if part == "sky" else (h["sky"], h["H"])
+            body = (f'<image href="{plate_uri(key, night, x0, x1, ya + oy, yb + oy)}" x="{x0}" y="{ya}" width="{x1 - x0}" '
+                    f'height="{yb - ya}" preserveAspectRatio="none"/>')
+        else:
+            body = f'<image href="{plate_uri(key, night, x0, x1)}" x="{x0}" y="{-oy}" width="{x1 - x0}" height="800" preserveAspectRatio="none"/>'
     if night:
         spots = [(70, 60, 6), (240, 150, 5), (1000, 140, 6), (1150, 230, 5), (110, 300, 4), (1080, 320, 4)]
         if phone:
@@ -410,33 +425,34 @@ def scene(key, season, night, vb, oy, phone=False):
     elif phone and "peek" in h.get("tags", {}):
         tx, ty_ = h["tags"]["peek"]
         body += ribbon_tag(doc, "Peekafold", tx, ty_ - oy, C["bubblegum"], size=26, pop_delay=.5)
-    elif not phone:
+    elif not phone and part != "sky":
         for i, (k, (tx, ty_)) in enumerate(h["tags"].items()):
             label, col, _ = WORLD[k]
             big = k == "peek"
             body += ribbon_tag(doc, label, tx, ty_ - oy, col, size=24 if big else 20, delay=-i * .6, pop_delay=.4 + i * .12)
-    fx, fy, fh = h["foldy"]
-    pose = SEASON_SPRITE[season] if (season != "none" or not night) else "stargazer"
-    uri, fw, fhh = spr(pose, h=fh)
-    if fw > fh * 1.05:
-        uri, fw, fhh = spr(pose, w=fh * 1.05)
-    feet = fy - oy
-    body += f'<ellipse cx="{fx}" cy="{feet - 3}" rx="{fw * .34:.1f}" ry="8" fill="#4a2f6f" opacity=".22"/>'
-    cyc = foldy_cycle(season) if (season != "none" or not night) else None
-    if cyc:
-        fr, cf = frames(cyc, fx, feet, fh * 1.02, "fd")
-        body += f'<g class="pop" style="animation-delay:.15s">{fr}</g>'
-        css += cf
-    else:
-        body += (f'<g class="pop" style="animation-delay:.15s"><g class="hop"><image href="{uri}" x="{fx - fw / 2:.1f}" y="{feet - fhh:.1f}" '
-                 f'width="{fw:.1f}" height="{fhh:.1f}"/></g></g>')
-        css += HOP
-    if "owl" in h:  # Foldy Freeze's real owl: asleep, peeks, sleeps again
-        ox, oyy, oh = h["owl"]
-        seq = [("owl_idle_shut", 3.0), ("owl_idle_half", .25), ("owl_idle", 1.2), ("owl_idle_half", .15), ("owl_idle_shut", 1.0)]
-        fr, cf = frames(seq, ox, oyy - oy, oh, "ow")
-        body += f'<ellipse cx="{ox}" cy="{oyy - oy - 2}" rx="{oh * .3:.0f}" ry="5" fill="#7a4a2e" opacity=".2"/>' + fr
-        css += cf
+    if part != "sky":  # Foldy and the owl stand below the seam
+        fx, fy, fh = h["foldy"]
+        pose = SEASON_SPRITE[season] if (season != "none" or not night) else "stargazer"
+        uri, fw, fhh = spr(pose, h=fh)
+        if fw > fh * 1.05:
+            uri, fw, fhh = spr(pose, w=fh * 1.05)
+        feet = fy - oy
+        body += f'<ellipse cx="{fx}" cy="{feet - 3}" rx="{fw * .34:.1f}" ry="8" fill="#4a2f6f" opacity=".22"/>'
+        cyc = foldy_cycle(season) if (season != "none" or not night) else None
+        if cyc:
+            fr, cf = frames(cyc, fx, feet, fh * 1.02, "fd")
+            body += f'<g class="pop" style="animation-delay:.15s">{fr}</g>'
+            css += cf
+        else:
+            body += (f'<g class="pop" style="animation-delay:.15s"><g class="hop"><image href="{uri}" x="{fx - fw / 2:.1f}" y="{feet - fhh:.1f}" '
+                     f'width="{fw:.1f}" height="{fhh:.1f}"/></g></g>')
+            css += HOP
+        if "owl" in h:  # Foldy Freeze's real owl: asleep, peeks, sleeps again
+            ox, oyy, oh = h["owl"]
+            seq = [("owl_idle_shut", 3.0), ("owl_idle_half", .25), ("owl_idle", 1.2), ("owl_idle_half", .15), ("owl_idle_shut", 1.0)]
+            fr, cf = frames(seq, ox, oyy - oy, oh, "ow")
+            body += f'<ellipse cx="{ox}" cy="{oyy - oy - 2}" rx="{oh * .3:.0f}" ry="5" fill="#7a4a2e" opacity=".2"/>' + fr
+            css += cf
     if "railing" in h:
         rx0, ry0, rx1, ry1 = h["railing"]
         im = plate_img(key, night).crop((round(rx0 * 1.5), round(ry0 * 1.5), round(rx1 * 1.5), round(ry1 * 1.5)))
@@ -444,7 +460,8 @@ def scene(key, season, night, vb, oy, phone=False):
         im.save(buf, "JPEG", quality=88)
         body += (f'<image href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}" x="{rx0}" y="{ry0 - oy}" '
                  f'width="{rx1 - rx0}" height="{ry1 - ry0}" preserveAspectRatio="none"/>')
-    d_, c_ = season_decor(season, oy, *((PX0 + 50, PX1 - 50) if phone else (90, 1110)), phone=phone)
+    seam = h["sky"] if part else None
+    d_, c_ = season_decor(season, oy, *((PX0 + 50, PX1 - 50) if phone else (90, 1110)), phone=phone, part=part, seam=seam)
     body += d_
     css += c_
     if "hover" in h and not phone:
@@ -453,7 +470,7 @@ def scene(key, season, night, vb, oy, phone=False):
             g, c3 = duck_hover(hx, hy - oy, hh)
             body += g
             css += c3
-    elif "duck" in h and not phone:
+    elif "duck" in h and not phone and part != "ground":
         d = h["duck"]
         g, c3 = duck_flight(d["y"] - oy, d["h"], d["dur"])
         body += g
@@ -461,15 +478,19 @@ def scene(key, season, night, vb, oy, phone=False):
     return doc, body, css
 
 
-def hero(key, season="none", night=False, vb=None):
+def hero(key, season="none", night=False, vb=None, part=None):
     h = HEROES[key]
     H, oy = h["H"], h["oy"]
     vb = vb or (0, W)
-    doc, sc, css = scene(key, season, night, vb, oy)
+    doc, sc, css = scene(key, season, night, vb, oy, part=part)
+    if part:
+        vb = (vb[0], vb[1]) + ((0, h["sky"]) if part == "sky" else (h["sky"], H))
     css += POP + "@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.bob{animation:bob 3.4s ease-in-out infinite}"
     body = f'<clipPath id="hc"><rect width="{W}" height="{H}" rx="24"/></clipPath><g clip-path="url(#hc)">' + sc
     ink_t, halo = ("#2b2d5b", "#fffaf0") if not night else ("#fff6e6", "#26305e")
-    if h.get("banner"):
+    if part == "ground":
+        pass
+    elif h.get("banner"):
         b, c2 = banner_plane(doc, 600, 200)
         body += b + f'<g class="drop" style="animation-delay:2.2s">' + ribbon(doc, 600, 262, night) + "</g>"
         css += c2
@@ -1310,10 +1331,11 @@ def pic(base, w, alt, href=None, narrow=True):
     return f'<a href="{href}">{tag}</a>' if href else tag
 
 
-def desk_only(base, w, alt, href=None):
+def desk_only(base, w, alt, href=None, top=False):
     """Shown on desktop only (a 1-pixel transparent image on phones)."""
+    al = ' align="top"' if top else ""
     tag = (f'<picture><source media="{MQ}" srcset="assets/thin.svg"><source media="{DQ}" srcset="assets/{base}-d.svg">'
-           f'<img src="assets/{base}.svg" width="{w}" alt="{esc(alt)}"></picture>')
+           f'<img src="assets/{base}.svg" width="{w}"{al} alt="{esc(alt)}"></picture>')
     return f'<a href="{href}">{tag}</a>' if href else tag
 
 
@@ -1344,15 +1366,27 @@ def build(key, season, night, outdir):
     hero_alt = "Paul Nguyen, mobile engineer, founder of Peekafold and maker of the Foldy universe."
     if h["cuts"]:
         cuts = h["cuts"]
-        parts = []
+        parts, total = [], 0.0
+        part = "ground" if "sky" in h else None
         for i in range(5):
             x0, x1 = cuts[i], cuts[i + 1]
-            write(a / f"hero-{i}.svg", hero(key, season, night, vb=(x0, x1)))
-            write(a / f"hero-{i}-d.svg", hero(key, season, True, vb=(x0, x1)))
+            write(a / f"hero-{i}.svg", hero(key, season, night, vb=(x0, x1), part=part))
+            write(a / f"hero-{i}-d.svg", hero(key, season, True, vb=(x0, x1), part=part))
             label, _, link = WORLD[h.get("order", ORDER)[i]]
             pct = math.floor((x1 - x0) / W * 99.8 * 1000) / 1000  # a hair under 100% in total, so the row never wraps
-            parts.append(desk_only(f"hero-{i}", f"{pct:.3f}%", label, LINKS[link]))
+            total += pct
+            parts.append(desk_only(f"hero-{i}", f"{pct:.3f}%", label, LINKS[link], top=bool(part)))
         hero_md = "".join(parts)
+        if part:
+            # The sky is one full-width picture (one animation clock), so the duck can fly across the whole hero;
+            # the clickable worlds are the slices under it. align="top" removes the line gap between the two rows.
+            # On phones the same picture shows the portrait hero.
+            write(a / "hero-sky.svg", hero(key, season, night, part="sky"))
+            write(a / "hero-sky-d.svg", hero(key, season, True, part="sky"))
+            sky = (f'<a href="{LINKS["site"]}"><picture><source media="{MDQ}" srcset="assets/hero-phone-md.svg">'
+                   f'<source media="{MQ}" srcset="assets/hero-phone-m.svg"><source media="{DQ}" srcset="assets/hero-sky-d.svg">'
+                   f'<img src="assets/hero-sky.svg" width="{total:.3f}%" align="top" alt="{esc(hero_alt)}"></picture></a>')
+            hero_md = sky + "<br>" + hero_md
     else:
         write(a / "hero.svg", hero(key, season, night))
         write(a / "hero-d.svg", hero(key, season, True))
@@ -1361,7 +1395,10 @@ def build(key, season, night, outdir):
         pass
     write(a / "hero-phone-m.svg", hero_phone(key, season, night))
     write(a / "hero-phone-md.svg", hero_phone(key, season, True))
-    hero_md = "<p>" + hero_md + phone_only("hero-phone", hero_alt, LINKS["site"]) + "</p>"
+    if "sky" in h and h["cuts"]:
+        hero_md = "<p>" + hero_md + "</p>"
+    else:
+        hero_md = "<p>" + hero_md + phone_only("hero-phone", hero_alt, LINKS["site"]) + "</p>"
     for k, label, dot in BUTTONS:
         variants(a, f"btn-{k}", lambda n, label=label, dot=dot: button(label, dot)[0], narrow=False)
     for name, fn in [("about", about), ("now", now_card), ("shipped", shipped), ("stack", stack), ("upstream", upstream),
