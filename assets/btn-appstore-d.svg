@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="166" height="60" viewBox="0 0 166 60" role="img" aria-label="App Store" fill="none"><title>App Store</title><defs><path id="baloo2semibold-A" d="M309 504H304Q291 468 275.5 422.0Q260 376 243.0 326.5Q226 277 211 231L197 169Q191 150 184.5 127.0Q178 104 170.5 80.5Q163 57 156.5 36.0Q150 15 145 -1Q135 -4 123.5 -6.5Q112 -9 96 -9Q64 -9 45.5 3.5Q27 16 27 41Q27 52 30.5 64.0Q34 76 38 91Q48 124 65.0 173.5Q82 223 102.0 281.0Q122 339 143.5 398.0Q165 457 184.0 508.5Q203 560 217 595Q229 602 254.0 608.0Q279 614 305 614Q339 614 367.5 604.0Q396 594 403 572Q424 517 448.0 446.0Q472 375 497.0 298.0Q522 221 545.0 148.0Q568 75 586 16Q576 5 558.5 -2.0Q541 -9 518 -9Q485 -9 470.5 3.5Q456 16 448 42L407 173L394 237Q378 288 362.5 337.5Q347 387 333.0 430.0Q319 473 309 504ZM141 145 188 244H438L457 145Z"/><path id="baloo2semibold-p" d="M287 -14Q356 -14 409.5 14.5Q463 43 493.5 99.0Q524 155 524 239Q524 326 491.5 381.0Q459 436 402.0 461.5Q345 487 272 487Q218 487 175.0 474.5Q132 462 103 445Q82 432 73.0 417.0Q64 402 64 379V51H187V367Q202 376 223.0 382.5Q244 389 272 389Q308 389 337.0 374.0Q366 359 382.5 326.5Q399 294 399 239Q399 160 364.0 122.5Q329 85 269 85Q233 85 206.5 97.5Q180 110 161 126V20Q182 7 214.5 -3.5Q247 -14 287 -14ZM187 85 64 86V-129Q64 -161 80.5 -174.0Q97 -187 131 -187Q149 -187 164.0 -184.5Q179 -182 187 -179Z"/><path id="baloo2semibold-S" d="M254 88Q312 88 340.0 111.5Q368 135 368 170Q368 201 346.5 220.5Q325 240 281 253L216 273Q166 290 128.5 311.0Q91 332 70.5 365.5Q50 399 50 448Q50 529 110.5 576.0Q171 623 276 623Q332 623 375.5 611.5Q419 600 444.5 580.0Q470 560 470 533Q470 514 460.5 499.5Q451 485 437 476Q414 493 374.0 505.5Q334 518 287 518Q235 518 207.0 499.0Q179 480 179 448Q179 422 198.5 406.0Q218 390 258 378L316 361Q402 335 450.0 290.5Q498 246 498 169Q498 87 435.5 36.0Q373 -15 257 -15Q196 -15 149.0 -2.0Q102 11 74.5 34.0Q47 57 47 86Q47 108 61.0 124.0Q75 140 91 148Q117 126 158.0 107.0Q199 88 254 88Z"/><path id="baloo2semibold-t" d="M65 264H188V146Q188 113 207.5 99.0Q227 85 263 85Q279 85 297.5 89.0Q316 93 329 99Q336 91 342.0 80.0Q348 69 348 53Q348 24 320.5 5.0Q293 -14 235 -14Q156 -14 110.5 21.5Q65 57 65 137ZM140 366V463H336Q340 456 344.5 443.0Q349 430 349 416Q349 391 337.0 378.5Q325 366 306 366ZM188 237H65V597Q73 600 88.5 603.0Q104 606 121 606Q156 606 172.0 593.5Q188 581 188 549Z"/><path id="baloo2semibold-o" d="M528 237Q528 160 498.0 103.5Q468 47 413.5 16.5Q359 -14 285 -14Q211 -14 156.0 16.5Q101 47 70.5 103.0Q40 159 40 237Q40 314 71.0 370.0Q102 426 157.0 456.5Q212 487 285 487Q358 487 412.5 456.5Q467 426 497.5 369.5Q528 313 528 237ZM285 389Q230 389 198.5 349.0Q167 309 167 237Q167 163 198.0 123.5Q229 84 285 84Q340 84 371.0 124.0Q402 164 402 237Q402 308 371.0 348.5Q340 389 285 389Z"/><path id="baloo2semibold-r" d="M187 360V223H64V370Q64 395 76.0 412.5Q88 430 110 445Q140 463 186.0 475.0Q232 487 285 487Q379 487 379 429Q379 415 375.0 403.5Q371 392 365 383Q355 385 340.0 386.5Q325 388 308 388Q272 388 240.5 380.5Q209 373 187 360ZM64 264 187 258V2Q179 -1 164.0 -3.5Q149 -6 131 -6Q97 -6 80.5 6.5Q64 19 64 51Z"/><path id="baloo2semibold-e" d="M118 174 113 260 381 300Q378 338 352.0 366.0Q326 394 276 394Q225 394 191.0 358.5Q157 323 156 257L159 205Q168 141 208.5 111.0Q249 81 311 81Q353 81 389.0 93.5Q425 106 446 121Q460 112 468.5 98.5Q477 85 477 69Q477 43 454.0 24.5Q431 6 392.0 -4.0Q353 -14 303 -14Q226 -14 166.5 14.5Q107 43 73.5 100.0Q40 157 40 242Q40 303 59.0 349.0Q78 395 110.5 425.5Q143 456 186.0 471.5Q229 487 276 487Q342 487 391.5 460.5Q441 434 469.5 387.0Q498 340 498 279Q498 251 483.5 237.5Q469 224 443 221Z"/>
+<filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.33  0 0 0 0 0.22  0 0 0 0.09 0" result="g"/>
+  <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>
+</filter>
+<filter id="lift" x="-10%" y="-10%" width="120%" height="135%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.2"/><feOffset dy="1.5" result="a"/>
+  <feFlood flood-color="#7a4a2e" flood-opacity="0.28"/><feComposite in2="a" operator="in" result="s1"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5" result="b"/>
+  <feFlood flood-color="#7a4a2e" flood-opacity="0.18"/><feComposite in2="b" operator="in" result="s2"/>
+  <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="liftnight" x="-10%" y="-10%" width="120%" height="135%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.2"/><feOffset dy="1.5" result="a"/>
+  <feFlood flood-color="#0b1030" flood-opacity="0.5"/><feComposite in2="a" operator="in" result="s1"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="5" result="b"/>
+  <feFlood flood-color="#0b1030" flood-opacity="0.4"/><feComposite in2="b" operator="in" result="s2"/>
+  <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+
+<filter id="soft" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1"/><feOffset dy="1"/><feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer><feMerge><feMergeNode/></feMerge>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="b"/><feOffset in="b" dy="14" result="o"/><feFlood flood-color="#1d2050" flood-opacity="0.07"/><feComposite in2="o" operator="in" result="s"/>
+  <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="softd" x="-20%" y="-20%" width="140%" height="160%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="b"/><feOffset in="b" dy="14" result="o"/><feFlood flood-color="#000" flood-opacity="0.45"/><feComposite in2="o" operator="in" result="s"/>
+  <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="drop" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/><feOffset in="b" dy="8" result="o"/><feFlood flood-color="#2b2d5b" flood-opacity="0.16"/><feComposite in2="o" operator="in" result="s"/>
+  <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+
+<filter id="card" x="-10%" y="-10%" width="120%" height="140%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/><feOffset dy="1.5" result="a"/><feFlood flood-color="#000000" flood-opacity=".14"/><feComposite in2="a" operator="in" result="s1"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="9" result="b"/><feFlood flood-color="#000000" flood-opacity=".13"/><feComposite in2="b" operator="in" result="s2"/>
+  <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="tag" x="-10%" y="-20%" width="120%" height="160%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="1"/><feOffset dy="1.5" result="a"/><feFlood flood-color="#000000" flood-opacity=".25"/><feComposite in2="a" operator="in" result="s1"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="4" result="b"/><feFlood flood-color="#000000" flood-opacity=".18"/><feComposite in2="b" operator="in" result="s2"/>
+  <feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+</defs><style>@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style><g filter="url(#tag)"><rect x="6" y="6" width="154" height="40" rx="20" fill="#2b3163"/></g><rect x="6.75" y="6.75" width="152.5" height="38.5" rx="19.25" fill="none" stroke="#353c70" stroke-width="1.5"/><circle cx="30" cy="26" r="7" fill="#7cc6ff"/><g fill="#fff4e2" transform="translate(46.00 33.50) scale(0.02100 -0.02100)"><use href="#baloo2semibold-A" x="0"/><use href="#baloo2semibold-p" x="609"/><use href="#baloo2semibold-p" x="1174"/><use href="#baloo2semibold-S" x="1939"/><use href="#baloo2semibold-t" x="2475"/><use href="#baloo2semibold-o" x="2849"/><use href="#baloo2semibold-r" x="3418"/><use href="#baloo2semibold-e" x="3800"/></g></svg>
