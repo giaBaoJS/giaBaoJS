@@ -15,7 +15,7 @@
 
 <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/h-now-md.svg"><source media="(max-width: 700px)" srcset="assets/h-now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/h-now-d.svg"><img src="assets/h-now.svg" width="100%" alt="Now folding. What is on my desk this week. Updated every day."></picture>
 
-<a href="https://www.youtube.com/watch?v=L3nomcsuJzo"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Snow Day; Peekafold 1.1.2 on the App Store; on my desk: Foldy Frenzy + Freeze: the Android versions; Peekafold: Sound Market, a new shop game; Foldy Toons: the next episode."></picture></a>
+<a href="https://www.youtube.com/watch?v=Ty2NCpYZrww"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Squeak!; Peekafold 1.1.2 on the App Store; on my desk: Foldy Frenzy + Freeze: the Android versions; Peekafold: Sound Market, a new shop game; Foldy Toons: the next episode."></picture></a>
 
 <br>
 

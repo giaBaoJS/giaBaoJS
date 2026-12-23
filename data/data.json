@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T10:12+07:00",
+ "generated": "2026-12-24T00:43+07:00",
  "appstore": {
   "name": "Peekafold: Pop-up Play Books",
   "version": "1.1.2",
@@ -8,16 +8,16 @@
  },
  "toons": {
   "latest": {
-   "title": "Snow Day",
-   "id": "L3nomcsuJzo",
-   "date": "2026-12-02"
+   "title": "Squeak!",
+   "id": "Ty2NCpYZrww",
+   "date": "2026-12-23"
   },
   "count_in_feed": 13
  },
  "calendar": {
-  "total": 4520,
+  "total": 4535,
   "streak": 102,
-  "idle_days": 0,
+  "idle_days": 1,
   "weeks": [
    [
     0,
@@ -321,7 +321,7 @@
     0,
     9,
     118,
-    63,
+    62,
     18,
     1
    ],
@@ -491,10 +491,10 @@
     13,
     29,
     80,
-    4
+    20
    ]
   ]
  },
  "season": "christmas",
- "daypart": "day"
+ "daypart": "night"
 }
