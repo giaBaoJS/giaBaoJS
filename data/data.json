@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T09:57+07:00",
+ "generated": "2026-12-26T00:29+07:00",
  "appstore": {
   "name": "Peekafold: Pop-up Play Books",
   "version": "1.1.2",
@@ -15,9 +15,9 @@
   "count_in_feed": 13
  },
  "calendar": {
-  "total": 5305,
+  "total": 5384,
   "streak": 104,
-  "idle_days": 0,
+  "idle_days": 1,
   "weeks": [
    [
     0,
@@ -322,7 +322,7 @@
     9,
     118,
     60,
-    17,
+    16,
     1
    ],
    [
@@ -489,14 +489,14 @@
    ],
    [
     13,
-    29,
+    32,
     137,
     136,
     323,
-    277
+    354
    ]
   ]
  },
  "season": "christmas",
- "daypart": "day"
+ "daypart": "night"
 }
