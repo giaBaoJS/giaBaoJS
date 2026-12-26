@@ -1,7 +1,8 @@
 """Live facts for the README (run daily by the profile's GitHub Action, or by hand).
 
-Writes data/data.json: App Store version, latest Foldy Toons episode (+ its thumbnail), the contribution
-calendar and the current streak, the season and the part of the day in Ho Chi Minh City.
+Writes data/data.json: App Store version, which Foldy games are live on the App Store (and since when), latest
+Foldy Toons episode (+ its thumbnail), the contribution calendar and the current streak, the season and the part of
+the day in Ho Chi Minh City.
 Needs `gh` (or GH_TOKEN) for the contribution calendar; everything else is public.
 """
 import datetime as dt, json, os, re, subprocess, urllib.request
@@ -11,6 +12,9 @@ ROOT = Path(os.environ.get("README_ROOT", "/tmp/rdm2"))
 DATA = ROOT / "data"
 APP_ID = "6826731572"
 CHANNEL = "UC_mEDL3ZXxtZWT7bGbOM_0A"
+# every app of the universe: README key -> App Store id (an app in App Review has no lookup result yet)
+GAMES = dict(peekafold="6826731572", frenzy="6846454854", freeze="6846459310", boom="6851727446",
+             stack="6851093372", peel="6851737431", quack="6851750484")
 LOGIN = "giaBaoJS"
 VN = dt.timezone(dt.timedelta(hours=7))
 
@@ -32,6 +36,13 @@ def appstore():
     r = json.loads(get(f"https://itunes.apple.com/lookup?id={APP_ID}"))["results"][0]
     return dict(name=r["trackName"], version=r["version"], updated=r["currentVersionReleaseDate"][:10],
                 released=r["releaseDate"][:10])
+
+
+def stores():
+    """{key: {version, released}} for each game the App Store already sells; the rest are still in review."""
+    res = json.loads(get("https://itunes.apple.com/lookup?id=" + ",".join(GAMES.values()) + "&country=us"))["results"]
+    by_id = {str(r["trackId"]): r for r in res}
+    return {k: dict(version=by_id[i]["version"], released=by_id[i]["releaseDate"][:10]) for k, i in GAMES.items() if i in by_id}
 
 
 def toons():
@@ -103,8 +114,8 @@ def main():
             return fn()
         except Exception as e:
             print("keep old", name, e)
-            return old[name]
-    d = dict(generated=now.isoformat(timespec="minutes"), appstore=safe("appstore", appstore), toons=safe("toons", toons),
+            return old.get(name, {})
+    d = dict(generated=now.isoformat(timespec="minutes"), appstore=safe("appstore", appstore), stores=safe("stores", stores), toons=safe("toons", toons),
              calendar=safe("calendar", calendar), season=season(now.date()), daypart="day" if 6 <= now.hour < 18 else "night")
     (DATA / "data.json").write_text(json.dumps(d, indent=1))
     print(json.dumps({k: v for k, v in d.items() if k != "calendar"}, indent=1), "streak", d["calendar"]["streak"],

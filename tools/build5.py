@@ -74,8 +74,17 @@ LINKS = dict(
     freeze_web="https://foldyworld.com/foldy-freeze",
     frenzy_ios="https://apps.apple.com/app/id6846454854",
     freeze_ios="https://apps.apple.com/app/id6846459310",
+    boom_web="https://foldyworld.com/foldy-boom",
+    stack_web="https://foldyworld.com/foldy-stack",
+    peel_web="https://foldyworld.com/foldy-peel",
+    quack_web="https://foldyworld.com/foldy-quack-glider",
 )
 EMAIL, XHANDLE = "giabaofrontend@gmail.com", "@paulNguyenJS"
+# Which games the App Store already sells (tools/data3.py looks them up twice a day); the others are in App Review.
+LIVE = DATA.get("stores") or {k: {} for k in ("peekafold", "frenzy", "freeze")}
+NEW_GAMES = [("boom", "Boom"), ("stack", "Stack"), ("peel", "Peel"), ("quack", "Quack")]
+SENT_TO_REVIEW = "2026-12-25"
+NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 
 from functools import lru_cache
 b2.spr = lru_cache(maxsize=None)(b2.spr)
@@ -578,7 +587,8 @@ def place(name, x, y, w=None, h=None, anchor="bottom-center", cls=None, style=""
 SECTIONS = dict(
     now=("", "Now folding", "What is on my desk this week. Updated every day.", "peek", C["mint"]),
     universe=("01", "The Foldy universe", "One papercraft hippo, many worlds.", "stargazer", C["bubblegum"]),
-    shipped=("02", "Shipped", "From the first fold to three apps on the App Store.", "flag", C["lilac"]),
+    shipped=("02", "Shipped", (f"From the first fold to {NUM[len(LIVE)]} apps on the App Store." if len(LIVE) >= 7 else
+                               f"From the first fold to {NUM[len(LIVE)]} apps live and {NUM[7 - len(LIVE)]} in App Review."), "flag", C["lilac"]),
     stack=("03", "Built with", "Whatever the idea needs. Mostly mobile.", "builder", C["sky"]),
     upstream=("04", "Upstream", "I give back to the tools I build with.", "giving", C["tangerine"]),
     activity=("05", "Activity", "What I folded this year.", "laptop", C["mint"]),
@@ -688,7 +698,7 @@ def header(key, narrow=False, style=None):
 
 
 # ================================================================== about
-STATS = [("3", "APPS LIVE"), ("7", "APP LANGUAGES"), ("60+", "OSS PROJECTS"), (f"{DATA['calendar']['total'] / 1000:.1f}k", "CONTRIBUTIONS")]
+STATS = [(str(len(LIVE)), "APPS LIVE"), ("7", "APP LANGUAGES"), ("60+", "OSS PROJECTS"), (f"{DATA['calendar']['total'] / 1000:.1f}k", "CONTRIBUTIONS")]
 ABOUT_LINE = "I love making apps, start to finish."
 ABOUT_BODY_OLD = ("I build mobile apps end to end: the engine, the art pipeline, the store pages. Swift, Kotlin, React Native, "
               "Godot or the web, whatever the idea needs. Right now that idea is Peekafold, pop-up books for ages 3 to 5, "
@@ -763,7 +773,44 @@ def about(narrow=False):
 
 # ================================================================== now folding (live)
 # the owner edits these three lines (data/now.json in the profile repo)
-NOW_DESK = ["Foldy Frenzy + Freeze: the Android versions", "Peekafold: Sound Market, a new shop game", "Foldy Toons: the next episode"]
+NOW_DESK = ["Frenzy + Freeze: Android, in closed testing", "Peekafold: Rain or Shine + My Busy Day",
+            "Three more games: on the workbench"]
+
+
+def app_tile(key, x, y, s, cls="", delay=0.0):
+    """An app icon as a paper tile: rounded, cream border, soft shadow; (x, y) = top-left, s = size."""
+    uri, _, _ = spr(f"app_{key}", w=s)
+    r = s * .23
+    cid = f"ap{key}{int(x)}{int(y)}"
+    return (f'<g class="{cls}" style="animation-delay:{delay:.2f}s"><g filter="url(#tag)"><rect x="{x - 3:.1f}" y="{y - 3:.1f}" width="{s + 6:.1f}" height="{s + 6:.1f}" rx="{r + 3:.1f}" fill="{PAPER}"/></g>'
+            f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="{r:.1f}"/></clipPath>'
+            f'<image clip-path="url(#{cid})" href="{uri}" x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}"/></g>')
+
+
+def review_state():
+    """What the middle of the Now card shows: the games still with Apple, the new ones just out, or Peekafold."""
+    import datetime as dt
+    pending = [(k, n) for k, n in NEW_GAMES if k not in LIVE]
+    if pending:
+        names = [n for _, n in pending]
+        return dict(kind="review", keys=[k for k, _ in pending], eyebrow="IN APP REVIEW",
+                    title=f"{NUM[len(pending)].capitalize()} new game{'s' if len(pending) > 1 else ''}",
+                    sub=(", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else names[0],
+                    sub2=f"Sent to Apple on {fmt_date(SENT_TO_REVIEW)}")
+    rel = max(LIVE[k].get("released", "2000-01-01") for k, _ in NEW_GAMES)
+    if (dt.date.fromisoformat(DATA["generated"][:10]) - dt.date.fromisoformat(rel)).days <= 21:
+        return dict(kind="new", keys=[k for k, _ in NEW_GAMES], eyebrow="NEW ON THE APP STORE", title="Four new games",
+                    sub="Boom, Stack, Peel and Quack", sub2=f"Live since {fmt_date(rel)}")
+    a = DATA["appstore"]
+    return dict(kind="peek", keys=[], eyebrow="PEEKAFOLD ON THE APP STORE", title=f"Version {a['version']}",
+                sub=f"Updated {fmt_date(a['updated'])}  ·  live since {fmt_date(a['released'])}", sub2="Also on Google Play")
+
+
+def now_alt():
+    t, rv = DATA["toons"]["latest"], review_state()
+    mid = (f"{rv['title']} in App Review: {rv['sub']}" if rv["kind"] == "review" else
+           f"{rv['title']} on the App Store: {rv['sub']}" if rv["kind"] == "new" else f"Peekafold {DATA['appstore']['version']} on the App Store")
+    return f"Now folding: new Foldy Toon {t['title']}; {mid}; on my desk: " + "; ".join(NOW_DESK) + "."
 
 
 def thumb_uri(w, ratio=4 / 3):
@@ -786,10 +833,13 @@ def fmt_date(s):
 
 def now_card(narrow=False):
     doc = Doc()
-    a, t = DATA["appstore"], DATA["toons"]["latest"]
+    t = DATA["toons"]["latest"]
+    rv = review_state()
     stamp = "Auto-updated " + fmt_date(DATA["generated"][:10])
     css = ("@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}"
-           ".pl{transform-box:fill-box;transform-origin:center;animation:pl 2.2s ease-in-out infinite}")
+           ".pl{transform-box:fill-box;transform-origin:center;animation:pl 2.2s ease-in-out infinite}"
+           "@keyframes tb{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}"
+           ".tb{transform-box:fill-box;transform-origin:50% 100%;animation:tb 2.6s ease-in-out infinite}")
     if not narrow:
         w, h = W, 330
         body = card_bg(w, h, r=28)
@@ -809,15 +859,21 @@ def now_card(narrow=False):
         body += doc.text(t["title"], BALOO, tsize, x1, 128, INK) + doc.text(f"Out {fmt_date(t['date'])} on YouTube", NUNITO, 17, x1, 158, SUB)
         cta = "Watch  →"
         body += f'<rect x="{x1}" y="186" width="{font(BALOO_S).width(cta, 17) + 34:.0f}" height="36" rx="18" fill="{INK}"/>' + doc.text(cta, BALOO_S, 17, x1 + 17, 210, CARD)
-        # 2 store
+        # 2 the new games with Apple (or just out), else Peekafold's version
         x2 = 560
         body += f'<rect x="{x2 - 30}" y="50" width="1.5" height="{h - 100}" fill="{LINE}"/>'
-        ic, _, _ = place("icon3_phone", x2 + 32, 150, h=88)
-        body += ic
-        body += doc.text("PEEKAFOLD ON THE APP STORE", BALOO, 15, x2, 186, DEEP[C["lilac"]], tracking=0.14)
-        body += doc.text(f"Version {a['version']}", BALOO, 34, x2, 226, INK)
-        body += doc.text(f"Updated {fmt_date(a['updated'])}  ·  live since {fmt_date(a['released'])}", NUNITO, 16, x2, 254, SUB)
-        body += doc.text("Also on Google Play", NUNITO, 16, x2, 278, SUB)
+        if rv["keys"]:
+            n = len(rv["keys"])
+            s_, gap = (58, 12) if n <= 4 else (46, 9)
+            for i, k in enumerate(rv["keys"]):
+                body += app_tile(k, x2 + 2 + i * (s_ + gap), 150 - s_ - 6, s_, "tb", -i * .45)
+        else:
+            ic, _, _ = place("icon3_phone", x2 + 32, 150, h=88)
+            body += ic
+        body += doc.text(rv["eyebrow"], BALOO, 15, x2, 186, DEEP[C["lilac"]], tracking=0.14)
+        body += doc.text(rv["title"], BALOO, 34, x2, 226, INK)
+        body += doc.text(rv["sub"], NUNITO, 16, x2, 254, SUB)
+        body += doc.text(rv["sub2"], NUNITO, 16, x2, 278, SUB)
         # 3 desk
         x3 = 872
         body += f'<rect x="{x3 - 30}" y="50" width="1.5" height="{h - 100}" fill="{LINE}"/>'
@@ -828,8 +884,8 @@ def now_card(narrow=False):
             body += f'<rect x="{x3}" y="{yy - 17}" width="20" height="20" rx="6" fill="{[C["tangerine"], C["mint"], C["bubblegum"]][i]}"/>'
             body += doc.text(name, BALOO_S, 20, x3 + 32, yy, INK) + doc.text(rest, NUNITO, 15, x3 + 32, yy + 22, SUB)
         body += doc.text(stamp, NUNITO, 13, w - 46, h - 30, MUTE, "end")
-        return svg(doc, w, h, body, f"Now folding. New Foldy Toon: {t['title']} ({t['date']}). Peekafold {a['version']} on the App Store. On my desk: " + "; ".join(NOW_DESK) + ".", css)
-    w, h = MW, 760
+        return svg(doc, w, h, body, now_alt(), css)
+    w, h = MW, 900
     body = card_bg(w, h, r=28)
     tw_ = 210
     uri, th = thumb_uri(tw_)
@@ -845,27 +901,52 @@ def now_card(narrow=False):
         body += doc.text(ln, BALOO, 48, x1, 168 + i * 52, INK)
     body += doc.text(f"Out {fmt_date(t['date'])}", NUNITO, 28, x1, 168 + len(tl) * 52 + 4, SUB)
     y2 = y + th + 80
-    body += doc.text("ON THE APP STORE", BALOO, 24, x, y2, DEEP[C["lilac"]], tracking=0.12)
-    body += doc.text(f"Peekafold {a['version']}", BALOO, 48, x, y2 + 56, INK)
-    body += doc.text("ON MY DESK", BALOO, 24, x, y2 + 136, DEEP[C["tangerine"]], tracking=0.12)
+    body += doc.text(rv["eyebrow"] if rv["kind"] != "peek" else "ON THE APP STORE", BALOO, 24, x, y2, DEEP[C["lilac"]], tracking=0.12)
+    if rv["keys"]:
+        s_ = 104
+        gap = (w - 2 * x - len(rv["keys"]) * s_) / max(1, len(rv["keys"]) - 1)
+        for i, k in enumerate(rv["keys"]):
+            body += app_tile(k, x + i * (s_ + gap), y2 + 28, s_, "tb", -i * .45)
+        body += doc.text(rv["title"], BALOO, 44, x, y2 + 196, INK)
+        yd = y2 + 286
+    else:
+        body += doc.text(f"Peekafold {DATA['appstore']['version']}", BALOO, 48, x, y2 + 56, INK)
+        yd = y2 + 136
+    body += doc.text("ON MY DESK", BALOO, 24, x, yd, DEEP[C["tangerine"]], tracking=0.12)
     for i, item in enumerate(NOW_DESK[:2]):
-        body += doc.text(item.split(": ")[0], BALOO_S, 32, x, y2 + 186 + i * 46, INK)
+        body += doc.text(item.split(": ")[0], BALOO_S, 32, x, yd + 50 + i * 46, INK)
+    h = int(yd + 50 + 46 + 90)
+    body = body.replace(card_bg(w, 900, r=28), card_bg(w, h, r=28), 1)
     body += doc.text(stamp, NUNITO, 20, w - 46, h - 40, MUTE, "end")
     return svg(doc, w, h, body, "Now folding.", css)
 
 
 # ================================================================== universe cards
+def _status(key):
+    return "App Store · Android soon" if key in LIVE else "Coming soon · in App Review"
+
+
 CARDS = [("Peekafold", "Pop-up books where every page is a game. No ads.", "App Store + Google Play", "reading", C["bubblegum"], "site"),
          ("Foldy Toons", "Short cartoons: Foldy, a book, and a lot of trouble.", "New episodes on YouTube", "director", C["sky"], "youtube"),
-         ("Foldy Frenzy", "Swipe the way the arrow points. Fold it before the clock does.", "App Store · Android soon", "folding", C["tangerine"], "frenzy_web"),
-         ("Foldy Freeze", "Tiptoe to the cookie jar. Freeze when the owl wakes up.", "App Store · Android soon", "sneak", C["lilac"], "freeze_web")]
+         ("Foldy Frenzy", "Swipe the way the arrow points. Fold it before the clock does.", _status("frenzy"), "folding", C["tangerine"], "frenzy_web"),
+         ("Foldy Freeze", "Tiptoe to the cookie jar. Freeze when the owl wakes up.", _status("freeze"), "sneak", C["lilac"], "freeze_web"),
+         ("Foldy Boom", "Pop marbles, feed the friends, then hear the burp.", _status("boom"), "boom", C["bubblegum"], "boom_web"),
+         ("Foldy Stack", "Stack the snacks sky high. Then eat the lot.", _status("stack"), "stack", C["mint"], "stack_web"),
+         ("Foldy Peel", "Peel the stickers in the right order. Dress up a friend.", _status("peel"), "peel", C["tangerine"], "peel_web"),
+         ("Foldy Quack", "Hold to climb, let go to dive. A duck on a paper plane.", _status("quack"), "quack", C["sky"], "quack_web")]
 # each card: its painted plate (gen4) and where Foldy stands, in plate pixels (1536 x 1024)
 CARD_ART = {"Peekafold": dict(plate="card_peek2", foldy=(1000 + 150, 690, 400), shift=150),
             "Foldy Toons": dict(plate="card_toons2", foldy=(1010, 870, 480)),
             "Foldy Frenzy": dict(plate="card_frenzy", foldy=(1110, 905, 480)),
-            "Foldy Freeze": dict(plate="card_freeze", foldy=(960, 935, 450), owl=(1395, 312, 185))}
+            "Foldy Freeze": dict(plate="card_freeze", foldy=(960, 935, 450), owl=(1395, 312, 185)),
+            "Foldy Boom": dict(plate="card_boom", foldy=(930, 930, 430), frog=(1290, 925, 250)),
+            "Foldy Stack": dict(plate="card_stack", foldy=(925, 950, 450)),
+            "Foldy Peel": dict(plate="card_peel", foldy=(960, 948, 450)),
+            "Foldy Quack": dict(plate="card_quack", foldy=(1000, 860, 390), duck=(1150, 400, 250))}
 SHORT = {"Peekafold": "Pop-up books where every page is a game.", "Foldy Toons": "Short cartoons starring Foldy.",
-         "Foldy Frenzy": "Fold it before the clock does.", "Foldy Freeze": "Tiptoe. Freeze. Grab the cookie."}
+         "Foldy Frenzy": "Fold it before the clock does.", "Foldy Freeze": "Tiptoe. Freeze. Grab the cookie.",
+         "Foldy Boom": "Pop marbles. Feed the friends.", "Foldy Stack": "Stack it high. Eat it all.",
+         "Foldy Peel": "Peel. Stick. Smile!", "Foldy Quack": "Hold to climb. Let go to dive."}
 CARD_Y0, CARD_Y1 = 70, 954  # plate rows kept (the crop)
 
 
@@ -881,6 +962,47 @@ def card_plate(name, w, h, shift=0):
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=86, method=6)
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def boom_anim(art, k, ox, oy, X, Y, Hh):
+    """Foldy holds a marble, tosses it; it flies in an arc into the frog's open mouth; the frog burps a bubble, Foldy laughs."""
+    T = 4.6
+    f_, css = frames([("fr_boom_0", 1.2), ("fr_boom_1", .55), ("fr_boom_2", .85), ("fr_boom_3", 1.2), ("fr_boom_2", .14),
+                      ("fr_boom_0", .66)], X, Y, Hh, "bm", ref="fr_boom_0")
+    gx, gy, gh = art["frog"]
+    FX, FY, FH = ox + gx * k, oy + (gy - CARD_Y0) * k, gh * k
+    g_, c_ = frames([("fr_frog_0", 1.95), ("fr_frog_1", .7), ("fr_frog_0", 1.95)], FX, FY, FH, "fg", ref="fr_frog_0")
+    css += c_
+    # where the marble is in the toss frame (sprite fractions) and where the frog's mouth is
+    rim = Image.open(SPR / "fr_boom_0.png")
+    kk = Hh / rim.height
+    b1 = Image.open(SPR / "fr_boom_1.png")
+    mx0, my0 = X - b1.width * kk / 2 + .80 * b1.width * kk, Y - b1.height * kk + .135 * b1.height * kk
+    fr0 = Image.open(SPR / "fr_frog_0.png")
+    fk = FH / fr0.height
+    mx1, my1 = FX, FY - fr0.height * fk * .5
+    r = 7.5
+    p0, p1 = 1.75 / T * 100, 2.3 / T * 100  # in flight between these (% of the loop)
+    css += (f"@keyframes bmx{{0%,{p0:.2f}%{{transform:translateX(0);opacity:1}}{p1:.2f}%{{transform:translateX({mx1 - mx0:.1f}px);opacity:1}}"
+            f"{p1 + .01:.2f}%,100%{{transform:translateX({mx1 - mx0:.1f}px);opacity:0}}}}"
+            f".bmx{{animation:bmx {T}s linear infinite;opacity:0}}"
+            f"@keyframes bmy{{0%,{p0:.2f}%{{transform:translateY(0);animation-timing-function:ease-out}}{(p0 + p1) / 2:.2f}%{{transform:translateY(-58px);animation-timing-function:ease-in}}"
+            f"{p1:.2f}%,100%{{transform:translateY({my1 - my0:.1f}px)}}}}.bmy{{animation:bmy {T}s infinite}}"
+            f"@keyframes bmv{{0%,{p0 - .01:.2f}%{{opacity:0}}{p0:.2f}%,{p1:.2f}%{{opacity:1}}{p1 + .01:.2f}%,100%{{opacity:0}}}}.bmv{{animation:bmv {T}s steps(1,end) infinite;opacity:0}}")
+    marble = (f'<radialGradient id="mbg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#ffd23f"/>'
+              f'<stop offset="1" stop-color="#e09a12"/></radialGradient>'
+              f'<g class="bmv"><g class="bmx"><g class="bmy"><circle cx="{mx0:.1f}" cy="{my0:.1f}" r="{r}" fill="url(#mbg)" stroke="#fff3d6" stroke-width="1.6"/></g></g></g>')
+    # the burp: three paper bubbles float up from the frog after the catch
+    q0 = 2.75 / T * 100
+    bub = ""
+    for j, (bx, br, dl) in enumerate([(-8, 11, 0), (10, 8, .2), (-1, 6, .4)]):
+        css += (f"@keyframes bb{j}{{0%,{q0:.2f}%{{transform:translateY(0) scale(.3);opacity:0}}{q0 + 3:.2f}%{{opacity:1}}"
+                f"{q0 + 18:.2f}%{{opacity:.9}}{q0 + 28:.2f}%{{transform:translateY(-70px) scale(1.05);opacity:0}}100%{{opacity:0}}}}"
+                f".bb{j}{{transform-box:fill-box;transform-origin:center;animation:bb{j} {T}s ease-out {dl}s infinite;opacity:0}}")
+        bub += (f'<g class="bb{j}"><circle cx="{mx1 + bx:.1f}" cy="{my1 - 22:.1f}" r="{br}" fill="#ffffff" fill-opacity=".72" stroke="#ffffff" stroke-width="2"/>'
+                f'<circle cx="{mx1 + bx - br * .35:.1f}" cy="{my1 - 22 - br * .35:.1f}" r="{br * .22:.1f}" fill="#ffffff"/></g>')
+    shadow = f'<ellipse cx="{FX:.0f}" cy="{FY - 3:.0f}" rx="{FH * .34:.0f}" ry="{FH * .05:.0f}" fill="#1d1640" opacity=".22"/>'
+    return f_ + shadow + g_ + bub + marble, css
 
 
 def card_foldy(title, k, ox, oy):
@@ -912,6 +1034,31 @@ def card_foldy(title, k, ox, oy):
     elif title == "Peekafold" and (SPR / "fr_reading_3.png").exists():  # reads, blinks, looks up and laughs
         f_, c_ = frames([("fr_reading_0", 1.6), ("fr_reading_1", .13), ("fr_reading_0", 1.0), ("fr_reading_2", 1.1),
                          ("fr_reading_3", .7), ("fr_reading_2", .5)], X, Y, Hh, "rd", ref="fr_reading_0")
+        out += f_
+        css += c_
+    elif title == "Foldy Boom" and (SPR / "fr_boom_3.png").exists():  # tosses a marble, the frog catches it, burps
+        out_, css_ = boom_anim(art, k, ox, oy, X, Y, Hh)
+        out += out_
+        css += css_
+    elif title == "Foldy Stack" and (SPR / "fr_stack_n.png").exists():  # chomps, chews, smiles
+        f_, c_ = frames([("fr_stack_e", .7), ("fr_stack_f", .2), ("fr_stack_l", .2), ("fr_stack_m", .2), ("fr_stack_l", .2),
+                         ("fr_stack_m", .2), ("fr_stack_l", .2), ("fr_stack_n", 1.3), ("fr_stack_f", .35)], X, Y, Hh, "sk", ref="fr_stack_e")
+        out += f_
+        css += c_
+    elif title == "Foldy Peel" and (SPR / "fr_peel_5.png").exists():  # peels the star, sticks it on his belly, laughs
+        f_, c_ = frames([("fr_peel_0", 1.2), ("fr_peel_1", .75), ("fr_peel_2", .9), ("fr_peel_3", .8), ("fr_peel_4", .14),
+                         ("fr_peel_3", .6), ("fr_peel_5", 1.2)], X, Y, Hh, "pe", ref="fr_peel_0")
+        out += f_
+        css += c_
+    elif title == "Foldy Quack" and (SPR / "fr_throw_5.png").exists():  # points at the duck flying overhead, cheers
+        dx, dy, dh = art["duck"]
+        f_, c_ = frames([("duck_fly", 1.1), ("duck_wave", .9)], ox + dx * k, oy + (dy - CARD_Y0) * k, dh * k, "dq", ref="duck_fly")
+        out += f'<g class="dqp">{f_}</g>'
+        css += c_ + ("@keyframes dqp{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-26px,-12px) rotate(-4deg)}"
+                     "50%{transform:translate(-8px,8px) rotate(2deg)}75%{transform:translate(22px,-6px) rotate(4deg)}100%{transform:translate(0,0) rotate(0)}}"
+                     ".dqp{transform-box:fill-box;transform-origin:50% 50%;animation:dqp 6s ease-in-out infinite}")
+        f_, c_ = frames([("fr_throw_0", 1.6), ("fr_throw_1", .45), ("fr_throw_5", .9), ("fr_throw_1", .45)], X, Y, Hh, "qt",
+                        ref="fr_throw_0", path=[0, 0, 18, 0])
         out += f_
         css += c_
     else:
@@ -970,12 +1117,31 @@ def card(i, narrow=False):
 
 
 # ================================================================== shipped
-SHIPPED = [("2026-11-07", "First Foldy Toon", "Peekaboo Champion", C["sky"], "icon3_tv"),
-           ("2026-12-05", "Peekafold", "Live on the App Store", C["bubblegum"], "icon3_phone"),
-           ("2026-12-11", "Google Play", "Peekafold on Android", C["mint"], "icon3_plane"),
-           ("2026-12-17", "Foldy Frenzy", "Live on the App Store", C["tangerine"], "icon4_crane"),
-           ("2026-12-18", "Foldy Freeze", "Live on the App Store", C["lilac"], "icon4_cookie"),
-           ("next", "Frenzy + Freeze", "Coming to Android", C["lemon"], "icon4_rocket")]
+def _shipped():
+    """The milestones; the four new games move from "sent to App Review" to "live" by themselves once Apple sells them."""
+    out = [("2026-11-07", "First Foldy Toon", "Peekaboo Champion", C["sky"], "icon3_tv", None),
+           ("2026-12-05", "Peekafold", "Live on the App Store", C["bubblegum"], "icon3_phone", None),
+           ("2026-12-11", "Google Play", "Peekafold on Android", C["mint"], "icon3_plane", None),
+           ("2026-12-17", "Frenzy + Freeze", "Live on the App Store", C["tangerine"], ("icon4_crane", "icon4_cookie"), "Dec 17–18")]
+    if all(k in LIVE for k, _ in NEW_GAMES):
+        rel = max(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in NEW_GAMES)
+        out += [(rel, "Four new games", "Live on the App Store", C["lilac"], "icon4_star", None),
+                ("next", "Android", "For all seven games", C["lemon"], "icon4_rocket", None)]
+    else:
+        out += [(SENT_TO_REVIEW, "Four new games", "Sent to App Review", C["lilac"], "icon3_envelope", None),
+                ("next", "Seven games live", "On iOS and Android", C["lemon"], "icon4_rocket", None)]
+    return out
+
+
+SHIPPED = _shipped()
+
+
+def ship_icon(ic, x, y, h):
+    if isinstance(ic, tuple):  # two worlds in one step: two smaller icons, side by side
+        a_, _, _ = place(ic[0], x - 15, y - 2, h=h * .78)
+        b_, _, _ = place(ic[1], x + 16, y + 2, h=h * .72)
+        return a_ + b_
+    return place(ic, x, y, h=h)[0]
 
 
 def shipped(narrow=False):
@@ -991,12 +1157,12 @@ def shipped(narrow=False):
         ly = 150
         body += f'<path d="M{xs[0]} {ly} H{xs[-2]}" stroke="{C["lilac"]}" stroke-width="5" stroke-linecap="round" opacity=".55"/>'
         body += f'<path class="dash" d="M{xs[-2]} {ly} H{xs[-1]}" stroke="{C["tangerine"]}" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round"/>'
-        for i, ((d, t, s, col, ic), x) in enumerate(zip(items, xs)):
+        for i, ((d, t, s, col, ic, lab), x) in enumerate(zip(items, xs)):
             nxt = d == "next"
             dot = f'<circle cx="{x}" cy="{ly}" r="44" fill="{TINT[col]}" stroke="{col}" stroke-width="2.5"/>'
-            icon, _, _ = place(ic, x, ly + 30, h=62)
+            icon = ship_icon(ic, x, ly + 30, 62)
             body += (f'<g class="nx">{dot}{icon}</g>' if nxt else dot + icon)
-            date = "Next" if nxt else fmt_date(d)
+            date = "Next" if nxt else (lab or fmt_date(d))
             body += doc.text(date.upper(), BALOO, 16, x, 76, DEEP[col], "middle", tracking=0.14)
             body += doc.text(t, BALOO, 23, x, 230, INK, "middle") + doc.text(s, NUNITO, 16, x, 256, SUB, "middle")
         return svg(doc, w, h, body, "Shipped: " + "; ".join(f"{d} {t}" for d, t, *_ in items), css)
@@ -1006,21 +1172,21 @@ def shipped(narrow=False):
     lx = 110
     body += f'<path d="M{lx} 110 V{110 + (len(items) - 2) * 150}" stroke="{C["lilac"]}" stroke-width="6" opacity=".55"/>'
     body += f'<path class="dash" d="M{lx} {110 + (len(items) - 2) * 150} v150" stroke="{C["tangerine"]}" stroke-width="6" stroke-dasharray="12 8"/>'
-    for i, (d, t, s, col, ic) in enumerate(items):
+    for i, (d, t, s, col, ic, lab) in enumerate(items):
         y = 110 + i * 150
         body += f'<circle cx="{lx}" cy="{y}" r="50" fill="{TINT[col]}" stroke="{col}" stroke-width="3"/>'
-        icon, _, _ = place(ic, lx, y + 34, h=70)
-        body += icon
-        body += doc.text(("Next" if d == "next" else fmt_date(d)).upper(), BALOO, 22, lx + 90, y - 22, DEEP[col], tracking=0.12)
+        body += ship_icon(ic, lx, y + 34, 70)
+        body += doc.text(("Next" if d == "next" else (lab or fmt_date(d))).upper(), BALOO, 22, lx + 90, y - 22, DEEP[col], tracking=0.12)
         body += doc.text(t, BALOO, 40, lx + 90, y + 20, INK) + doc.text(s, NUNITO, 26, lx + 90, y + 54, SUB)
     return svg(doc, w, h, body, "Shipped.", css)
 
 
 # ================================================================== stack (paper logo chips)
 STACK = [("react", "React Native", "#149eca"), ("swift", "Swift", "#F05138"), ("kotlin", "Kotlin", "#7F52FF"),
-         ("expo", "Expo", "#1b1f3b"), ("typescript", "TypeScript", "#3178C6"), (None, "Skia", "#e8578a"),
-         (None, "WebGPU", "#2b9a66"), ("godotengine", "Godot 4", "#478CBF"), ("supabase", "Supabase", "#2fb37a"),
-         ("cloudflare", "Cloudflare", "#F38020"), ("nextdotjs", "Next.js", "#1b1f3b"), ("blender", "Blender", "#E87D0D")]
+         ("expo", "Expo", "#1b1f3b"), ("typescript", "TypeScript", "#3178C6"), ("nextdotjs", "Next.js", "#1b1f3b"),
+         ("bun", "Bun", "#9a6a3a"), (None, "Skia", "#e8578a"), ("unity", "Unity", "#1b1f3b"), ("godotengine", "Godot 4", "#478CBF"),
+         (None, "WebGPU", "#2b9a66"), ("blender", "Blender", "#E87D0D"), ("supabase", "Supabase", "#2fb37a"),
+         ("cloudflare", "Cloudflare", "#F38020"), ("posthog", "PostHog", "#e5732a"), ("sentry", "Sentry", "#584774")]
 
 
 def logo_path(name):
@@ -1029,6 +1195,10 @@ def logo_path(name):
 
 
 def chip(doc, x, y, w, h, key, label, col, size=20, isz=34):
+    if DARK:  # a near-black logo (Unity, Next.js, Expo, Sentry) would vanish on the night card: draw it in pale ink
+        r_, g_, b_ = (int(col[i:i + 2], 16) for i in (1, 3, 5))
+        if .2126 * r_ + .7152 * g_ + .0722 * b_ < 95:
+            col = "#e6e2ff"
     body = (f'<g filter="url(#tag)"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="{PAPER}"/></g>'
             f'<rect x="{x + .75}" y="{y + .75}" width="{w - 1.5}" height="{h - 1.5}" rx="15.25" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
     ix, iy = x + 18, y + (h - isz) / 2
@@ -1054,9 +1224,9 @@ def stack(narrow=False):
     css = ("@keyframes sw{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}"
            ".sw{transform-box:fill-box;transform-origin:50% 0;animation:sw 4s ease-in-out infinite}")
     if not narrow:
-        w, h = W, 290
-        body = card_bg(w, h, r=28)
         cols, cw, chh = 4, 262, 58
+        w, h = W, 44 + math.ceil(len(STACK) / cols) * (chh + 18) + 42
+        body = card_bg(w, h, r=28)
         gx = (w - 60 - cols * cw) / (cols - 1)
         for i, (k, label, col) in enumerate(STACK):
             r_, c_ = divmod(i, cols)
@@ -1421,7 +1591,7 @@ def build(key, season, night, outdir):
         variants(a, name, lambda n, fn=fn: fn(narrow=n))
     for k in SECTIONS:
         variants(a, f"h-{k}", lambda n, k=k: header(k, narrow=n))
-    for i in range(4):
+    for i in range(len(CARDS)):
         variants(a, f"card{i}", lambda n, i=i: card(i, narrow=n))
     for k in ("mail", "x"):
         variants(a, f"contact-{k}", lambda n, k=k: contact(k, narrow=n))
@@ -1448,7 +1618,7 @@ def build(key, season, night, outdir):
 
 {hd("now")}
 
-<a href="https://www.youtube.com/watch?v={t['id']}">{pic("now", "100%", f"Now folding: new Foldy Toon {t['title']}; Peekafold {DATA['appstore']['version']} on the App Store; on my desk: " + "; ".join(NOW_DESK) + ".")}</a>
+<a href="https://www.youtube.com/watch?v={t['id']}">{pic("now", "100%", now_alt())}</a>
 
 <br>
 
@@ -1460,7 +1630,7 @@ def build(key, season, night, outdir):
 
 {hd("shipped")}
 
-{pic("shipped", "100%", "Shipped: first Foldy Toon Nov 7, Peekafold on the App Store Dec 5, Google Play Dec 11; Foldy Frenzy and Foldy Freeze next.")}
+{pic("shipped", "100%", "Shipped: " + "; ".join(f"{lab or ('next' if d == 'next' else fmt_date(d))}: {t}, {s_}" for d, t, s_, _, _, lab in SHIPPED) + ".")}
 
 <br>
 

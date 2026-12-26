@@ -20,6 +20,10 @@ The hero is B (pop-up meadow), the default. The section header look is `HEADER_S
 ## Editing by hand
 
 - "On my desk" lines: `NOW_DESK` in `tools/build5.py`.
+- The games: `GAMES` in `tools/data3.py` (App Store ids) looks up which ones Apple already sells. A game in App Review
+  shows "Coming soon" on its card and sits in the Now card's "In App Review" column; the day Apple sells it, its card,
+  the Now card, the Shipped strip and the "apps live" number change by themselves (`NEW_GAMES`, `SENT_TO_REVIEW` in
+  `tools/build5.py`).
 - Shipped milestones: `SHIPPED` in `tools/build5.py` (the App Store update fills in by itself).
 - Links, email, X handle: `LINKS`, `EMAIL`, `XHANDLE` at the top of `tools/build5.py`.
 
