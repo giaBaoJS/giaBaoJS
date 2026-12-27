@@ -15,7 +15,7 @@
 
 <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/h-now-md.svg"><source media="(max-width: 700px)" srcset="assets/h-now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/h-now-d.svg"><img src="assets/h-now.svg" width="100%" alt="Now folding. What is on my desk this week. Updated every day."></picture>
 
-<a href="https://www.youtube.com/watch?v=Ty2NCpYZrww"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Squeak!; Boom + Quack on the App Store: Live since Dec 26; Stack + Peel: in App Review; on my desk: Frenzy + Freeze: Android, in closed testing; Peekafold: Rain or Shine + My Busy Day; Three more games: on the workbench."></picture></a>
+<a href="https://www.youtube.com/watch?v=J3xb4ibmIdA"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Wrapped Up; Boom + Quack on the App Store: Live since Dec 26; Stack + Peel: in App Review; on my desk: Frenzy + Freeze: Android, in closed testing; Peekafold: Rain or Shine + My Busy Day; Three more games: on the workbench."></picture></a>
 
 <br>
 
