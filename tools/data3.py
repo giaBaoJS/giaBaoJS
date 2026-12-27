@@ -38,11 +38,31 @@ def appstore():
                 released=r["releaseDate"][:10])
 
 
-def stores():
-    """{key: {version, released}} for each game the App Store already sells; the rest are still in review."""
-    res = json.loads(get("https://itunes.apple.com/lookup?id=" + ",".join(GAMES.values()) + "&country=us"))["results"]
-    by_id = {str(r["trackId"]): r for r in res}
-    return {k: dict(version=by_id[i]["version"], released=by_id[i]["releaseDate"][:10]) for k, i in GAMES.items() if i in by_id}
+def stores(old=None):
+    """{key: {name, version, released}} for each game the App Store already sells; the rest are still in review.
+    Apple's lookup sometimes answers from an old copy (a batch asked on 2026-12-27 missed two games out the day
+    before), so a missing game is asked again on its own and in a few stores, and a game once seen live stays live."""
+    found = {}
+
+    def take(query):
+        try:
+            res = json.loads(get("https://itunes.apple.com/lookup?" + query))["results"]
+        except Exception as e:
+            print("lookup failed", query, e)
+            return
+        for r in res:
+            for k, i in GAMES.items():
+                if str(r.get("trackId")) == i and k not in found:
+                    found[k] = dict(name=r["trackName"], version=r["version"], released=r["releaseDate"][:10])
+
+    take("id=" + ",".join(GAMES.values()) + "&country=us")
+    for c in ("us", "gb", "au", "ca"):
+        for k, i in GAMES.items():
+            if k not in found:
+                take(f"id={i}&country={c}")
+    for k, v in (old or {}).items():
+        found.setdefault(k, v)
+    return {k: found[k] for k in GAMES if k in found}
 
 
 def toons():
@@ -115,7 +135,7 @@ def main():
         except Exception as e:
             print("keep old", name, e)
             return old.get(name, {})
-    d = dict(generated=now.isoformat(timespec="minutes"), appstore=safe("appstore", appstore), stores=safe("stores", stores), toons=safe("toons", toons),
+    d = dict(generated=now.isoformat(timespec="minutes"), appstore=safe("appstore", appstore), stores=safe("stores", lambda: stores(old.get("stores"))), toons=safe("toons", toons),
              calendar=safe("calendar", calendar), season=season(now.date()), daypart="day" if 6 <= now.hour < 18 else "night")
     (DATA / "data.json").write_text(json.dumps(d, indent=1))
     print(json.dumps({k: v for k, v in d.items() if k != "calendar"}, indent=1), "streak", d["calendar"]["streak"],

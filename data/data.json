@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T09:22+07:00",
+ "generated": "2026-12-27T10:47+07:00",
  "appstore": {
   "name": "Peekafold: Pop-up Play Books",
   "version": "1.2.0",
@@ -8,16 +8,29 @@
  },
  "stores": {
   "peekafold": {
+   "name": "Peekafold: Pop-up Play Books",
    "version": "1.2.0",
    "released": "2026-12-05"
   },
   "frenzy": {
+   "name": "Foldy Frenzy: Origami Game",
    "version": "1.2.0",
    "released": "2026-12-17"
   },
   "freeze": {
+   "name": "Foldy Freeze: Cookie Sneak",
    "version": "1.1.0",
    "released": "2026-12-18"
+  },
+  "boom": {
+   "name": "Foldy Boom: Marble Pop",
+   "version": "1.0.0",
+   "released": "2026-12-26"
+  },
+  "quack": {
+   "name": "Foldy Quack: Paper Plane",
+   "version": "1.0.0",
+   "released": "2026-12-26"
   }
  },
  "toons": {
@@ -29,9 +42,9 @@
   "count_in_feed": 13
  },
  "calendar": {
-  "total": 5430,
-  "streak": 105,
-  "idle_days": 1,
+  "total": 5434,
+  "streak": 106,
+  "idle_days": 0,
   "weeks": [
    [
     0,
@@ -389,13 +402,13 @@
     14,
     16,
     28,
-    27,
-    19,
+    26,
+    20,
     20
    ],
    [
-    26,
-    13,
+    25,
+    14,
     10,
     30,
     16,
@@ -477,8 +490,8 @@
    [
     61,
     27,
-    75,
-    4,
+    72,
+    7,
     26,
     128,
     235
@@ -494,15 +507,15 @@
    ],
    [
     13,
-    32,
-    137,
+    31,
+    138,
     136,
-    323,
-    354,
+    320,
+    357,
     46
    ],
    [
-    0
+    4
    ]
   ]
  },

@@ -84,6 +84,22 @@ EMAIL, XHANDLE = "giabaofrontend@gmail.com", "@paulNguyenJS"
 LIVE = DATA.get("stores") or {k: {} for k in ("peekafold", "frenzy", "freeze")}
 NEW_GAMES = [("boom", "Boom"), ("stack", "Stack"), ("peel", "Peel"), ("quack", "Quack")]
 SENT_TO_REVIEW = "2026-12-25"
+# the second half of each store name ("Foldy Boom: Marble Pop"); the App Store's own name wins once Apple sells the app
+SUBTITLE = {"Peekafold": ("peekafold", "Pop-up Play Books"), "Foldy Toons": (None, "Cartoon Shorts"),
+            "Foldy Frenzy": ("frenzy", "Origami Game"), "Foldy Freeze": ("freeze", "Cookie Sneak"),
+            "Foldy Boom": ("boom", "Marble Pop"), "Foldy Stack": ("stack", "Snack Tower"),
+            "Foldy Peel": ("peel", "Sticker Puzzle"), "Foldy Quack": ("quack", "Paper Plane")}
+
+
+def subtitle(title):
+    key, sub = SUBTITLE[title]
+    head, sep, tail = LIVE.get(key, {}).get("name", "").partition(": ")
+    return tail if sep and head == title else sub
+
+
+def plus(names):
+    """Boom + Quack; Boom, Peel + Quack."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " + " + names[-1]
 NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 
 from functools import lru_cache
@@ -777,12 +793,15 @@ NOW_DESK = ["Frenzy + Freeze: Android, in closed testing", "Peekafold: Rain or S
             "Three more games: on the workbench"]
 
 
-def app_tile(key, x, y, s, cls="", delay=0.0):
-    """An app icon as a paper tile: rounded, cream border, soft shadow; (x, y) = top-left, s = size."""
+def app_tile(key, x, y, s, cls="", delay=0.0, dim=False):
+    """An app icon as a paper tile: rounded, cream border, soft shadow; (x, y) = top-left, s = size; dim = still in review."""
     uri, _, _ = spr(f"app_{key}", w=s)
     r = s * .23
     cid = f"ap{key}{int(x)}{int(y)}"
-    return (f'<g class="{cls}" style="animation-delay:{delay:.2f}s"><g filter="url(#tag)"><rect x="{x - 3:.1f}" y="{y - 3:.1f}" width="{s + 6:.1f}" height="{s + 6:.1f}" rx="{r + 3:.1f}" fill="{PAPER}"/></g>'
+    if dim:  # resting and faded: not out yet
+        cls, delay = "", 0.0
+    op = ' opacity=".45"' if dim else ""
+    return (f'<g class="{cls}" style="animation-delay:{delay:.2f}s"{op}><g filter="url(#tag)"><rect x="{x - 3:.1f}" y="{y - 3:.1f}" width="{s + 6:.1f}" height="{s + 6:.1f}" rx="{r + 3:.1f}" fill="{PAPER}"/></g>'
             f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}" rx="{r:.1f}"/></clipPath>'
             f'<image clip-path="url(#{cid})" href="{uri}" x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}"/></g>')
 
@@ -791,6 +810,12 @@ def review_state():
     """What the middle of the Now card shows: the games still with Apple, the new ones just out, or Peekafold."""
     import datetime as dt
     pending = [(k, n) for k, n in NEW_GAMES if k not in LIVE]
+    out = [(k, n) for k, n in NEW_GAMES if k in LIVE]
+    if pending and out:  # some are out, the rest still with Apple: lead with the news, dim the waiting tiles
+        rel = max(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in out)
+        return dict(kind="new", keys=[k for k, _ in out + pending], dim=[k for k, _ in pending], eyebrow="NEW ON THE APP STORE",
+                    title=plus([n for _, n in out]), sub=f"Live since {fmt_date(rel)}",
+                    sub2=f"{plus([n for _, n in pending])}: in App Review")
     if pending:
         names = [n for _, n in pending]
         return dict(kind="review", keys=[k for k, _ in pending], eyebrow="IN APP REVIEW",
@@ -810,6 +835,8 @@ def now_alt():
     t, rv = DATA["toons"]["latest"], review_state()
     mid = (f"{rv['title']} in App Review: {rv['sub']}" if rv["kind"] == "review" else
            f"{rv['title']} on the App Store: {rv['sub']}" if rv["kind"] == "new" else f"Peekafold {DATA['appstore']['version']} on the App Store")
+    if rv.get("dim"):
+        mid += "; " + rv["sub2"]
     return f"Now folding: new Foldy Toon {t['title']}; {mid}; on my desk: " + "; ".join(NOW_DESK) + "."
 
 
@@ -866,12 +893,15 @@ def now_card(narrow=False):
             n = len(rv["keys"])
             s_, gap = (58, 12) if n <= 4 else (46, 9)
             for i, k in enumerate(rv["keys"]):
-                body += app_tile(k, x2 + 2 + i * (s_ + gap), 150 - s_ - 6, s_, "tb", -i * .45)
+                body += app_tile(k, x2 + 2 + i * (s_ + gap), 150 - s_ - 6, s_, "tb", -i * .45, k in rv.get("dim", ()))
         else:
             ic, _, _ = place("icon3_phone", x2 + 32, 150, h=88)
             body += ic
         body += doc.text(rv["eyebrow"], BALOO, 15, x2, 186, DEEP[C["lilac"]], tracking=0.14)
-        body += doc.text(rv["title"], BALOO, 34, x2, 226, INK)
+        ts = 34
+        while font(BALOO).width(rv["title"], ts) > 280:
+            ts -= 1
+        body += doc.text(rv["title"], BALOO, ts, x2, 226, INK)
         body += doc.text(rv["sub"], NUNITO, 16, x2, 254, SUB)
         body += doc.text(rv["sub2"], NUNITO, 16, x2, 278, SUB)
         # 3 desk
@@ -906,9 +936,12 @@ def now_card(narrow=False):
         s_ = 104
         gap = (w - 2 * x - len(rv["keys"]) * s_) / max(1, len(rv["keys"]) - 1)
         for i, k in enumerate(rv["keys"]):
-            body += app_tile(k, x + i * (s_ + gap), y2 + 28, s_, "tb", -i * .45)
+            body += app_tile(k, x + i * (s_ + gap), y2 + 28, s_, "tb", -i * .45, k in rv.get("dim", ()))
         body += doc.text(rv["title"], BALOO, 44, x, y2 + 196, INK)
         yd = y2 + 286
+        if rv.get("dim"):
+            body += doc.text(rv["sub2"], NUNITO, 28, x, y2 + 238, SUB)
+            yd += 34
     else:
         body += doc.text(f"Peekafold {DATA['appstore']['version']}", BALOO, 48, x, y2 + 56, INK)
         yd = y2 + 136
@@ -1092,19 +1125,20 @@ def card(i, narrow=False):
              f'<rect x="{m}" y="{m}" width="{iw}" height="{ih}" fill="url(#sc{i})"/>')
     f_, css = card_foldy(title, k, m, oy)
     body += f_ + "</g>"
-    cream, soft = "#fff6e6", "#fff0f6"
+    cream, soft, gold = "#fff6e6", "#fff0f6", "#ffe1a1"
+    sub = subtitle(title)
     x = m + 26
     sh = 'style="filter:drop-shadow(0 2px 3px rgba(40,20,60,.35))"'
     if not narrow:
-        body += f'<g {sh}>' + doc.text(title, BALOO, 38, x, 82, cream)
-        t, n = wrap_text(doc, desc, NUNITO, 17.5, x, 116, 205, 25, cream)
+        body += f'<g {sh}>' + doc.text(title, BALOO, 38, x, 82, cream) + doc.text(sub, BALOO_S, 21, x, 112, gold)
+        t, n = wrap_text(doc, desc, NUNITO, 17.5, x, 146, 205, 25, cream)
         body += t + "</g>"
         fs = 14.5
         sw = font(BALOO_S).width(status, fs) + 40
         py = ih + m - 58
     else:
-        body += f'<g {sh}>' + doc.text(title, BALOO, 50, x, 96, cream)
-        t, n = wrap_text(doc, SHORT[title], NUNITO, 27, x, 140, 250, 36, cream)
+        body += f'<g {sh}>' + doc.text(title, BALOO, 50, x, 96, cream) + doc.text(sub, BALOO_S, 29, x, 134, gold)
+        t, n = wrap_text(doc, SHORT[title], NUNITO, 27, x, 182, 250, 36, cream)
         body += t + "</g>"
         status = {"New episodes on YouTube": "Watch on YouTube"}.get(status, status.split(" · ")[0])
         fs = 22
@@ -1113,7 +1147,7 @@ def card(i, narrow=False):
     ph = fs * 2.3
     body += (f'<g filter="url(#tag)"><rect x="{x}" y="{py:.1f}" width="{sw:.1f}" height="{ph:.1f}" rx="{ph / 2:.1f}" fill="{cream}"/></g>'
              + doc.text(status, BALOO_S, fs, x + 20, py + ph / 2 + fs * .36, DEEP_L[col]))
-    return svg(doc, w, h, body, f"{title}: {desc} {status}.", css)
+    return svg(doc, w, h, body, f"{title}: {sub}. {desc} {status}.", css)
 
 
 # ================================================================== shipped
@@ -1123,10 +1157,20 @@ def _shipped():
            ("2026-12-05", "Peekafold", "Live on the App Store", C["bubblegum"], "icon3_phone", None),
            ("2026-12-11", "Google Play", "Peekafold on Android", C["mint"], "icon3_plane", None),
            ("2026-12-17", "Frenzy + Freeze", "Live on the App Store", C["tangerine"], ("icon4_crane", "icon4_cookie"), "Dec 17–18")]
-    if all(k in LIVE for k, _ in NEW_GAMES):
-        rel = max(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in NEW_GAMES)
-        out += [(rel, "Four new games", "Live on the App Store", C["lilac"], "icon4_star", None),
-                ("next", "Android", "For all seven games", C["lemon"], "icon4_rocket", None)]
+    live = [(k, n) for k, n in NEW_GAMES if k in LIVE]
+    pend = [n for k, n in NEW_GAMES if k not in LIVE]
+    if live:
+        rels = sorted(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in live)
+        a, b = fmt_date(rels[0]), fmt_date(rels[-1])
+        lab = None if a == b else (a + "–" + b.split()[-1] if a.split()[0] == b.split()[0] else a + " – " + b)
+        icons = {"boom": "fr_frog_0", "quack": "duck_fly"}
+        ic = tuple(icons[k] for k, _ in live) if len(live) == 2 and all(k in icons for k, _ in live) else "icon4_star"
+        if pend:
+            out += [(rels[0], plus([n for _, n in live]), "Live on the App Store", C["lilac"], ic, lab),
+                    ("next", plus(pend), "In App Review now", C["lemon"], "icon3_envelope", None)]
+        else:
+            out += [(rels[0], "Four new games", "Live on the App Store", C["lilac"], "icon4_star", lab),
+                    ("next", "Android", "For all seven games", C["lemon"], "icon4_rocket", None)]
     else:
         out += [(SENT_TO_REVIEW, "Four new games", "Sent to App Review", C["lilac"], "icon3_envelope", None),
                 ("next", "Seven games live", "On iOS and Android", C["lemon"], "icon4_rocket", None)]
@@ -1138,8 +1182,9 @@ SHIPPED = _shipped()
 
 def ship_icon(ic, x, y, h):
     if isinstance(ic, tuple):  # two worlds in one step: two smaller icons, side by side
-        a_, _, _ = place(ic[0], x - 15, y - 2, h=h * .78)
-        b_, _, _ = place(ic[1], x + 16, y + 2, h=h * .72)
+        big = {"duck_fly": 1.3}  # the duck's sticker edge leaves it small for its box
+        a_, _, _ = place(ic[0], x - 15, y - 2, h=h * .78 * big.get(ic[0], 1))
+        b_, _, _ = place(ic[1], x + 13 if ic[1] in big else x + 16, y + 2, h=h * .72 * big.get(ic[1], 1))
         return a_ + b_
     return place(ic, x, y, h=h)[0]
 
