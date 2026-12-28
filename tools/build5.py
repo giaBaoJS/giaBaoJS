@@ -255,7 +255,7 @@ def banner_plane(doc, cx, cy):
 
 def ribbon(doc, cx, y, night=False, size=18):
     """One paper ribbon under the name: what Paul does."""
-    s = "Mobile engineer  ·  Founder of Peekafold"
+    s = "Mobile engineer  ·  Founder of Foldy World"
     tw = font(NUNITO).width(s, size) + size * 3.6
     hh = size * 2
     fill, fg = ("#fffaf0", "#2b2d5b") if not night else ("#3a4580", "#fff6e6")
@@ -525,7 +525,7 @@ def hero(key, season="none", night=False, vb=None, part=None):
         body += '<g class="drop">' + halo_text(doc, "Paul Nguyen", BALOO, 76, 600, ny, ink_t, halo, 9, "middle")
         body += ribbon(doc, 600, ny + 22, night) + "</g>"
     body += "</g>"
-    label = ("Paul Nguyen, mobile engineer, founder of Peekafold and maker of the Foldy universe. "
+    label = ("Paul Nguyen, mobile engineer, founder of Foldy World and maker of the Foldy universe. "
              f"{h['name']}: Foldy waves from the middle of the little worlds he builds.")
     return svg(doc, W, H, body, label, css, vb=vb)
 
@@ -545,7 +545,7 @@ def hero_phone(key, season="none", night=False):
     ink_t, halo = ("#2b2d5b", "#fffaf0") if not night else ("#fff6e6", "#26305e")
     body += '<g class="drop">' + halo_text(doc, "Paul Nguyen", BALOO, 82, PW / 2, 104, ink_t, halo, 10, "middle")
     body += ribbon(doc, PW / 2, 128, night, size=21) + "</g></g>"
-    return svg(doc, PW, PH, body, "Paul Nguyen, mobile engineer and founder of Peekafold, with Foldy.", css)
+    return svg(doc, PW, PH, body, "Paul Nguyen, mobile engineer and founder of Foldy World, with Foldy.", css)
 
 
 THIN = ('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1" viewBox="0 0 1000 1"><title></title></svg>')
@@ -665,9 +665,6 @@ def poster_hero(season="none", night=False):
             uri, iw, ih = spr(kind, h=sz)
             el = f'<image href="{uri}" x="{x:.0f}" y="0" width="{iw:.1f}" height="{ih:.1f}" opacity=".9"/>'
         body += f'<g class="pf" style="animation-duration:{dur:.1f}s;animation-delay:{dl:.1f}s">{el}</g>'
-    # the duck flies behind the title and the team, edge to edge
-    ud, dw, dh = spr(team(season, "duck"), h=128)
-    body += (f'<g class="dx"><g class="dy"><image href="{ud}" x="0" y="{330 - dh:.1f}" width="{dw:.1f}" height="{dh:.1f}"/></g></g>')
     # title: cream paper letters on a navy layer, then the pill
     title, tag = "Paul Nguyen", "Mobile engineer  \u00b7  Founder of Foldy World"
     ts = 104
@@ -686,6 +683,8 @@ def poster_hero(season="none", night=False):
         return (f'<g class="{cls}" style="animation-delay:{delay:.2f}s"><image href="{uri}" x="{x - iw / 2:.1f}" y="{y - ih:.1f}" '
                 f'width="{iw:.1f}" height="{ih:.1f}"/></g>')
     body += put("owl", "ow") + put("frog", "fr") + put("bunny", "bn", -.7) + put("kitten", "kt", -1.1)
+    ud, dw, dh = spr(team(season, "duck"), h=150)  # top right, bobbing on its plane like the others
+    body += f'<g class="dy"><image href="{ud}" x="{1030 - dw / 2:.1f}" y="{250 - dh:.1f}" width="{dw:.1f}" height="{dh:.1f}"/></g>'
     fx, fy, fh = TEAM["foldy"]
     ua, aw, ah = spr(team(season, "foldy_a"), h=fh * .84)
     ub, bw, bh = spr(team(season, "foldy_b"), h=fh * .86)
@@ -831,7 +830,7 @@ ABOUT_BODY_OLD = ("I build mobile apps end to end: the engine, the art pipeline,
 
 
 ABOUT_BODY = ("Engine, art pipeline, store pages: I enjoy every part of it. Swift, Kotlin, React Native, Godot or the web, "
-              "whatever the idea needs. Right now that is Peekafold, pop-up books for ages 3 to 5, and the Foldy games around it.")
+              "whatever the idea needs. I founded Foldy World: Peekafold, pop-up books for ages 3 to 5, and the Foldy games around it.")
 
 
 def paul_waving(x, y, h, name="pw"):
@@ -877,7 +876,7 @@ def about(narrow=False):
         body += f'<circle cx="960" cy="{cy:.0f}" r="170" fill="{C["sky"]}" opacity=".18"/><circle cx="960" cy="{cy:.0f}" r="122" fill="{C["lemon"]}" opacity=".16"/>'
         pic, cw = paul_waving(960, cy + 186, 372)
         body += f'<g class="pop" style="animation-delay:.1s">{pic}</g>'
-        return svg(doc, w, h, body, "About Paul: mobile engineer, founder of Peekafold. " + ABOUT_LINE + " " + ABOUT_BODY, POP + cw)
+        return svg(doc, w, h, body, "About Paul: mobile engineer, founder of Foldy World. " + ABOUT_LINE + " " + ABOUT_BODY, POP + cw)
     w, h = MW, 1060
     body = card_bg(w, h, r=30)
     body += f'<circle cx="{w / 2}" cy="230" r="176" fill="{C["sky"]}" opacity=".18"/>'
@@ -887,13 +886,13 @@ def about(narrow=False):
     body += doc.text("ABOUT ME", BALOO, 26, x, 480, DEEP[C["lilac"]], tracking=0.12)
     body += doc.text("Hi, I'm Paul.", BALOO, 72, x, 556, INK)
     body += doc.text(ABOUT_LINE, BALOO_S, 31, x, 604, SUB)
-    t, n = wrap_text(doc, "Engine, art, store pages: I enjoy every part. Right now: Peekafold and the Foldy games.", NUNITO, 27, x, 654, w - 100, 39, SUB)
+    t, n = wrap_text(doc, "Engine, art, store pages: I enjoy every part. I founded Foldy World: Peekafold and the Foldy games.", NUNITO, 27, x, 654, w - 100, 39, SUB)
     body += t
     sy = 654 + n * 39 + 70
     for i, (v, l) in enumerate(STATS):
         sx, yy = x + (i % 2) * 280, sy + (i // 2) * 110
         body += doc.text(v, BALOO, 56, sx, yy, INK) + doc.text(l, BALOO, 19, sx + 2, yy + 32, MUTE, tracking=0.1)
-    return svg(doc, w, h, body, "About Paul: mobile engineer, founder of Peekafold. " + ABOUT_LINE, cw)
+    return svg(doc, w, h, body, "About Paul: mobile engineer, founder of Foldy World. " + ABOUT_LINE, cw)
 
 
 # ================================================================== now folding (live)
@@ -1702,7 +1701,7 @@ def build(key, season, night, outdir):
     (a).mkdir(parents=True, exist_ok=True)
     (a / "thin.svg").write_text(THIN)
     (a / "dot.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"><title></title></svg>')
-    hero_alt = "Paul Nguyen, mobile engineer, founder of Peekafold and maker of the Foldy universe."
+    hero_alt = "Paul Nguyen, mobile engineer, founder of Foldy World and maker of the Foldy universe."
     if h.get("poster"):
         hero_alt = "Paul Nguyen, mobile engineer, founder of Foldy World: Foldy and friends jumping for joy."
         write(a / "hero.svg", poster_hero(season, night))

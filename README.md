@@ -20,7 +20,7 @@
 <a href="https://foldyworld.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/btn-foldyworld-d.svg"><img src="assets/btn-foldyworld.svg" height="44" alt="Foldy World"></picture></a>
 </p>
 
-<picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/about-md.svg"><source media="(max-width: 700px)" srcset="assets/about-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/about-d.svg"><img src="assets/about.svg" width="100%" alt="About Paul. Engine, art pipeline, store pages: I enjoy every part of it. Swift, Kotlin, React Native, Godot or the web, whatever the idea needs. Right now that is Peekafold, pop-up books for ages 3 to 5, and the Foldy games around it."></picture>
+<picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/about-md.svg"><source media="(max-width: 700px)" srcset="assets/about-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/about-d.svg"><img src="assets/about.svg" width="100%" alt="About Paul. Engine, art pipeline, store pages: I enjoy every part of it. Swift, Kotlin, React Native, Godot or the web, whatever the idea needs. I founded Foldy World: Peekafold, pop-up books for ages 3 to 5, and the Foldy games around it."></picture>
 
 <br>
 
