@@ -45,3 +45,11 @@ desktop-only pictures fall back to `thin.svg` on phones, phone-only ones to `dot
 Foldy, the owl and the director are frame-by-frame animations (`frames()` in `tools/build5.py`): each frame is its own
 picture, shown in turn by CSS keyframes, so GitHub plays them inside the SVG. The game frames come from Foldy Freeze
 (`g_*`, `owl_*`); the seasonal and director frames were generated from them (`fr_*`).
+
+## Hero (since 2026-12-28)
+
+The hero is one cast poster (`HEROES["P"]`, `poster_hero()` in tools/build5.py): a paper sunburst plate
+(`gen5/poster_day.jpg`, `gen5/poster_night.jpg` for the night run), the title drawn in SVG, and the team as separate
+sprites (`sprites/team_<season>_<who>.png`, seasons none, christmas, tet, midautumn, halloween) so each one moves on
+its own and the season dresses the whole team. It shows no game on purpose: a new game only adds a tile to `DOCK`
+(an app icon under the hero, `sprites/app_<key>.png`). The old pop-up meadow is still `PROFILE_HERO=B`.

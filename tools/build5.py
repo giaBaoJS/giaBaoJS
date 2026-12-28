@@ -166,6 +166,7 @@ HEROES = {
     "A": dict(name="Sky balloons", oy=40, H=720, foldy=(600, 590, 178), duck=dict(y=676, h=128, dur=18),
               title=96, tags=dict(toons=(105, 448), freeze=(290, 553), peek=(752, 560), frenzy=(865, 448), oss=(1090, 552)),
               cuts=[0, 205, 378, 792, 966, 1200], phone=dict(oy=40, duck=600)),
+    "P": dict(name="Cast poster", poster=True, cuts=None),
     "B": dict(name="Pop-up meadow", oy=40, H=720, foldy=(600, 622, 214), duck=dict(y=262, h=108, dur=17),
               title=98, tags=dict(toons=(352, 560), freeze=(165, 690), peek=(600, 668), frenzy=(860, 556), oss=(1040, 690)),
               owl=(166, 482, 118), sky=312, order=["freeze", "toons", "peek", "frenzy", "oss"],
@@ -597,6 +598,114 @@ def place(name, x, y, w=None, h=None, anchor="bottom-center", cls=None, style=""
     c = f' class="{cls}"' if cls else ""
     st = f' style="{style}"' if style else ""
     return f'<image{c}{st} href="{uri}" x="{px:.1f}" y="{py:.1f}" width="{iw:.1f}" height="{ih:.1f}"/>', iw, ih
+
+
+# ================================================================== poster hero (owner's pick 2026-12-28)
+# One cast poster that does not depend on how many games exist: the team jumps on a paper sunburst, a season dresses
+# the whole team (sprites/team_<season>_<who>.png), the day/night plate swaps the sky. The apps sit in a dock below.
+PW, PH = 1200, 675
+TEAM = dict(owl=(168, 292, 222), frog=(300, 452, 200), kitten=(186, 640, 168), bunny=(940, 540, 262), foldy=(600, 628, 468))
+PARTICLE = dict(none="confetti", christmas="decor_snowflake", tet="decor_blossom", midautumn="decor_starlantern",
+                halloween="decor_bat")
+
+
+def team(season, who):
+    name = f"team_{season}_{who}"
+    return name if (SPR / f"{name}.png").exists() else f"team_none_{who}"
+
+
+def poster_hero(season="none", night=False):
+    doc = Doc()
+    w, h = PW, PH
+    plate = Image.open(ROOT / "gen5" / ("poster_night.jpg" if night else "poster_day.jpg")).convert("RGB")
+    plate = plate.resize((w * 2, h * 2), Image.LANCZOS)
+    buf = io.BytesIO()
+    plate.save(buf, "JPEG", quality=84)
+    body = (f'<clipPath id="pc"><rect width="{w}" height="{h}" rx="28"/></clipPath><g clip-path="url(#pc)">'
+            f'<image href="data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}" width="{w}" height="{h}"/>')
+    css = ("@keyframes jp{0%,22%,78%,100%{transform:translateY(0)}50%{transform:translateY(-34px)}}"
+           ".jp{animation:jp 1.8s cubic-bezier(.4,0,.6,1) infinite}"
+           "@keyframes fa{0%,22%{visibility:hidden}22.01%,77.99%{visibility:visible}78%,100%{visibility:hidden}}"
+           "@keyframes fb{0%,22%{visibility:visible}22.01%,77.99%{visibility:hidden}78%,100%{visibility:visible}}"
+           ".fa{animation:fa 1.8s steps(1,end) infinite}.fb{animation:fb 1.8s steps(1,end) infinite}"
+           "@keyframes ow{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}"
+           ".ow{transform-box:fill-box;transform-origin:50% 100%;animation:ow 2.4s ease-in-out infinite}"
+           "@keyframes fr{0%,40%,100%{transform:translateY(0) scale(1,1)}10%{transform:translateY(0) scale(1.06,.92)}"
+           "25%{transform:translateY(-38px) scale(.96,1.05)}}"
+           ".fr{transform-box:fill-box;transform-origin:50% 100%;animation:fr 2.2s ease-in-out infinite;animation-delay:.5s}"
+           "@keyframes kt{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-10px) rotate(-4deg)}"
+           "60%{transform:translateY(-6px) rotate(3deg)}}"
+           ".kt{transform-box:fill-box;transform-origin:50% 100%;animation:kt 3.2s ease-in-out infinite}"
+           "@keyframes bn{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-8px)}}"
+           ".bn{transform-box:fill-box;transform-origin:50% 100%;animation:bn 2.6s ease-in-out infinite}"
+           "@keyframes dx{0%{transform:translateX(-330px)}100%{transform:translateX(1530px)}}"
+           ".dx{animation:dx 15s linear infinite}"
+           "@keyframes dy{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-22px) rotate(3deg)}}"
+           ".dy{transform-box:fill-box;transform-origin:center;animation:dy 2s ease-in-out infinite}"
+           "@keyframes fall{0%{transform:translateY(-80px) rotate(0)}100%{transform:translateY(760px) rotate(360deg)}}"
+           ".pf{transform-box:fill-box;transform-origin:center;animation:fall linear infinite}"
+           "@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}.tw{animation:tw 2.4s ease-in-out infinite}")
+    import random as _r
+    rnd = _r.Random(7)
+    if night:
+        for i in range(26):
+            x, y = rnd.uniform(30, w - 30), rnd.uniform(20, h * .55)
+            body += f'<circle class="tw" style="animation-delay:{-rnd.uniform(0, 2.4):.2f}s" cx="{x:.0f}" cy="{y:.0f}" r="{rnd.uniform(1.4, 2.8):.1f}" fill="#fff4d6"/>'
+    # falling season bits (confetti on ordinary days)
+    kind = PARTICLE.get(season, "confetti")
+    cols = ["#ff8fab", "#ffd166", "#8fd694", "#b39cff", "#ff9f68", "#ffffff"]
+    for i in range(16):
+        x = 40 + i * (w - 80) / 15 + rnd.uniform(-25, 25)
+        dur, dl = rnd.uniform(9, 15), -rnd.uniform(0, 15)
+        if kind == "confetti":
+            sz = rnd.uniform(9, 14)
+            el = f'<rect x="{x:.0f}" y="0" width="{sz:.0f}" height="{sz * .55:.0f}" rx="2" fill="{cols[i % 6]}"/>'
+        else:
+            sz = rnd.uniform(22, 34) if kind != "decor_starlantern" else rnd.uniform(34, 48)
+            uri, iw, ih = spr(kind, h=sz)
+            el = f'<image href="{uri}" x="{x:.0f}" y="0" width="{iw:.1f}" height="{ih:.1f}" opacity=".9"/>'
+        body += f'<g class="pf" style="animation-duration:{dur:.1f}s;animation-delay:{dl:.1f}s">{el}</g>'
+    # the duck flies behind the title and the team, edge to edge
+    ud, dw, dh = spr(team(season, "duck"), h=128)
+    body += (f'<g class="dx"><g class="dy"><image href="{ud}" x="0" y="{330 - dh:.1f}" width="{dw:.1f}" height="{dh:.1f}"/></g></g>')
+    # title: cream paper letters on a navy layer, then the pill
+    title, tag = "Paul Nguyen", "Mobile engineer  \u00b7  Founder of Foldy World"
+    ts = 104
+    navy, cream = "#2b2d5b", "#fff1d6"
+    t_back = doc.text(title, BALOO, ts, w / 2, 122, navy, "middle")
+    t_back = t_back.replace('<g fill="#2b2d5b"', f'<g fill="{navy}" stroke="{navy}" stroke-width="{18 / (ts / font(BALOO).upem):.0f}" stroke-linejoin="round"', 1)
+    body += (f'<g style="filter:drop-shadow(0 6px 6px rgba(30,30,80,.35))">{t_back}</g>'
+             + doc.text(title, BALOO, ts, w / 2, 122, cream, "middle"))
+    tw_ = font(BALOO_S).width(tag, 27) + 56
+    body += (f'<g filter="url(#tag)"><rect x="{w / 2 - tw_ / 2:.0f}" y="146" width="{tw_:.0f}" height="48" rx="24" fill="{cream}" stroke="{navy}" stroke-width="3"/></g>'
+             + doc.text(tag, BALOO_S, 27, w / 2, 179, navy, "middle"))
+    # the team (back to front)
+    def put(who, cls, delay=0.0):
+        x, y, hh = TEAM[who]
+        uri, iw, ih = spr(team(season, who), h=hh)
+        return (f'<g class="{cls}" style="animation-delay:{delay:.2f}s"><image href="{uri}" x="{x - iw / 2:.1f}" y="{y - ih:.1f}" '
+                f'width="{iw:.1f}" height="{ih:.1f}"/></g>')
+    body += put("owl", "ow") + put("frog", "fr") + put("bunny", "bn", -.7) + put("kitten", "kt", -1.1)
+    fx, fy, fh = TEAM["foldy"]
+    ua, aw, ah = spr(team(season, "foldy_a"), h=fh * .84)
+    ub, bw, bh = spr(team(season, "foldy_b"), h=fh * .86)
+    body += (f'<g class="jp"><g class="fa"><image href="{ua}" x="{fx - aw / 2:.1f}" y="{fy - ah - 18:.1f}" width="{aw:.1f}" height="{ah:.1f}"/></g></g>'
+             f'<g class="fb"><image href="{ub}" x="{fx - bw / 2:.1f}" y="{fy - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}"/></g>')
+    body += "</g>"
+    return svg(doc, w, h, body, "Paul Nguyen, mobile engineer, founder of Foldy World: Foldy and friends jumping for joy.", css)
+
+
+DOCK = [("peekafold", "Peekafold", "site"), ("frenzy", "Frenzy", "frenzy_web"), ("freeze", "Freeze", "freeze_web"),
+        ("boom", "Boom", "boom_web"), ("quack", "Quack", "quack_web"), ("stack", "Stack", "stack_web"),
+        ("peel", "Peel", "peel_web"), ("toons", "Toons", "youtube")]
+
+
+def dock_tile(i, narrow=False):
+    key, label, _ = DOCK[i]
+    doc = Doc()
+    w, h, s = 132, 158, 100
+    body = app_tile(key, (w - s) / 2, 12, s) + doc.text(label, BALOO_S, 21, w / 2, 146, INK, "middle")
+    return svg(doc, w, h, body, label)
 
 
 # ================================================================== section headers
@@ -1594,7 +1703,15 @@ def build(key, season, night, outdir):
     (a / "thin.svg").write_text(THIN)
     (a / "dot.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"><title></title></svg>')
     hero_alt = "Paul Nguyen, mobile engineer, founder of Peekafold and maker of the Foldy universe."
-    if h["cuts"]:
+    if h.get("poster"):
+        hero_alt = "Paul Nguyen, mobile engineer, founder of Foldy World: Foldy and friends jumping for joy."
+        write(a / "hero.svg", poster_hero(season, night))
+        write(a / "hero-d.svg", poster_hero(season, night))
+        for i in range(len(DOCK)):
+            variants(a, f"dock-{DOCK[i][0]}", lambda n, i=i: dock_tile(i), narrow=False)
+        tiles = "\n".join(pic(f"dock-{k}", "", lab, LINKS[ln], narrow=False).replace(' width=""', ' width="104"') for k, lab, ln in DOCK)
+        hero_md = pic("hero", "100%", hero_alt, LINKS["site"], narrow=False) + '</p>\n\n<p align="center">\n' + tiles
+    elif h["cuts"]:
         cuts = h["cuts"]
         parts, total = [], 0.0
         part = "ground" if "sky" in h else None
@@ -1623,9 +1740,12 @@ def build(key, season, night, outdir):
         hero_md = desk_only("hero", "99.8%", hero_alt, LINKS["site"])
     if not h["cuts"]:
         pass
-    write(a / "hero-phone-m.svg", hero_phone(key, season, night))
-    write(a / "hero-phone-md.svg", hero_phone(key, season, True))
-    if "sky" in h and h["cuts"]:
+    if not h.get("poster"):
+        write(a / "hero-phone-m.svg", hero_phone(key, season, night))
+        write(a / "hero-phone-md.svg", hero_phone(key, season, True))
+    if h.get("poster"):
+        hero_md = '<p align="center">' + hero_md + "\n</p>"
+    elif "sky" in h and h["cuts"]:
         hero_md = "<p>" + hero_md + "</p>"
     else:
         hero_md = "<p>" + hero_md + phone_only("hero-phone", hero_alt, LINKS["site"]) + "</p>"
@@ -1723,7 +1843,7 @@ def gallery(keys):
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "profile":  # what the daily Action runs inside the profile repo
-        build(_os.environ.get("PROFILE_HERO", "B"), DATA["season"], DATA["daypart"] == "night", Path(_os.environ.get("PROFILE_OUT", str(ROOT))))
+        build(_os.environ.get("PROFILE_HERO", "P"), DATA["season"], DATA["daypart"] == "night", Path(_os.environ.get("PROFILE_OUT", str(ROOT))))
         sys.exit()
     if args and args[0] == "headers":  # every header look, light and dark, for the owner to pick
         g = OUT / "headers"
