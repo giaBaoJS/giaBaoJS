@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T10:31+07:00",
+ "generated": "2027-01-01T01:23+07:00",
  "appstore": {
   "name": "Peekafold: Pop-up Play Books",
   "version": "1.2.1",
@@ -27,6 +27,11 @@
    "version": "1.1.0",
    "released": "2026-12-26"
   },
+  "stack": {
+   "name": "Foldy Stack: Snack Tower",
+   "version": "1.0.0",
+   "released": "2026-12-31"
+  },
   "quack": {
    "name": "Foldy Quack: Paper Plane",
    "version": "1.1.0",
@@ -42,9 +47,9 @@
   "count_in_feed": 13
  },
  "calendar": {
-  "total": 5597,
+  "total": 5629,
   "streak": 110,
-  "idle_days": 0,
+  "idle_days": 1,
   "weeks": [
    [
     0,
@@ -519,10 +524,10 @@
     69,
     15,
     37,
-    9
+    41
    ]
   ]
  },
- "season": "christmas",
- "daypart": "day"
+ "season": "none",
+ "daypart": "night"
 }
