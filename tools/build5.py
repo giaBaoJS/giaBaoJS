@@ -897,8 +897,8 @@ def about(narrow=False):
 
 # ================================================================== now folding (live)
 # the owner edits these three lines (data/now.json in the profile repo)
-NOW_DESK = ["Frenzy + Freeze: Android, in closed testing", "Peekafold: Rain or Shine + My Busy Day",
-            "Three more games: on the workbench"]
+NOW_DESK = ["Five Foldy games: Android, in closed testing", "Peekafold: Rain or Shine + My Busy Day",
+            "Stack 2.0 + three more games: on the workbench"]
 
 
 def app_tile(key, x, y, s, cls="", delay=0.0, dim=False):
@@ -914,15 +914,21 @@ def app_tile(key, x, y, s, cls="", delay=0.0, dim=False):
             f'<image clip-path="url(#{cid})" href="{uri}" x="{x:.1f}" y="{y:.1f}" width="{s:.1f}" height="{s:.1f}"/></g>')
 
 
+def date_span(a, b):
+    """"Dec 26" for one day, "Dec 26–31" or "Dec 30 – Jan 2" for several."""
+    a, b = fmt_date(a), fmt_date(b)
+    return a if a == b else (a + "–" + b.split()[-1] if a.split()[0] == b.split()[0] else a + " – " + b)
+
+
 def review_state():
     """What the middle of the Now card shows: the games still with Apple, the new ones just out, or Peekafold."""
     import datetime as dt
     pending = [(k, n) for k, n in NEW_GAMES if k not in LIVE]
     out = [(k, n) for k, n in NEW_GAMES if k in LIVE]
     if pending and out:  # some are out, the rest still with Apple: lead with the news, dim the waiting tiles
-        rel = max(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in out)
+        rels = sorted(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in out)
         return dict(kind="new", keys=[k for k, _ in out + pending], dim=[k for k, _ in pending], eyebrow="NEW ON THE APP STORE",
-                    title=plus([n for _, n in out]), sub=f"Live since {fmt_date(rel)}",
+                    title=plus([n for _, n in out]), sub=f"Live since {date_span(rels[0], rels[-1])}",
                     sub2=f"{plus([n for _, n in pending])}: in App Review")
     if pending:
         names = [n for _, n in pending]
@@ -1264,17 +1270,18 @@ def _shipped():
     out = [("2026-11-07", "First Foldy Toon", "Peekaboo Champion", C["sky"], "icon3_tv", None),
            ("2026-12-05", "Peekafold", "Live on the App Store", C["bubblegum"], "icon3_phone", None),
            ("2026-12-11", "Google Play", "Peekafold on Android", C["mint"], "icon3_plane", None),
-           ("2026-12-17", "Frenzy + Freeze", "Live on the App Store", C["tangerine"], ("icon4_crane", "icon4_cookie"), "Dec 17–18")]
+           ("2026-12-17", "Frenzy + Freeze", "Live on the App Store", C["tangerine"], ("icon4_crane", "icon4_cookie"), "Dec 17–18"),
+           ("2026-12-28", "foldyworld.com", "Every game, one home", C["sky"], "icon3_pin", None)]
     live = [(k, n) for k, n in NEW_GAMES if k in LIVE]
     pend = [n for k, n in NEW_GAMES if k not in LIVE]
     if live:
         rels = sorted(LIVE[k].get("released", SENT_TO_REVIEW) for k, _ in live)
-        a, b = fmt_date(rels[0]), fmt_date(rels[-1])
-        lab = None if a == b else (a + "–" + b.split()[-1] if a.split()[0] == b.split()[0] else a + " – " + b)
+        lab = None if rels[0] == rels[-1] else date_span(rels[0], rels[-1])
         icons = {"boom": "fr_frog_0", "quack": "duck_fly"}
         ic = tuple(icons[k] for k, _ in live) if len(live) == 2 and all(k in icons for k, _ in live) else "icon4_star"
         if pend:
-            out += [(rels[0], plus([n for _, n in live]), "Live on the App Store", C["lilac"], ic, lab),
+            title = plus([n for _, n in live]) if len(live) < 3 else f"{NUM[len(live)].capitalize()} new games"
+            out += [(rels[0], title, "Live on the App Store" if len(live) < 3 else plus([n for _, n in live]), C["lilac"], ic, lab),
                     ("next", plus(pend), "In App Review now", C["lemon"], "icon3_envelope", None)]
         else:
             out += [(rels[0], "Four new games", "Live on the App Store", C["lilac"], "icon4_star", lab),
@@ -1317,7 +1324,10 @@ def shipped(narrow=False):
             body += (f'<g class="nx">{dot}{icon}</g>' if nxt else dot + icon)
             date = "Next" if nxt else (lab or fmt_date(d))
             body += doc.text(date.upper(), BALOO, 16, x, 76, DEEP[col], "middle", tracking=0.14)
-            body += doc.text(t, BALOO, 23, x, 230, INK, "middle") + doc.text(s, NUNITO, 16, x, 256, SUB, "middle")
+            room = (w - 260) / (n - 1) - 14  # one slot between two dots: the words shrink to fit it
+            ts = min(23, 23 * room / font(BALOO).width(t, 23))
+            ss = min(16, 16 * room / font(NUNITO).width(s, 16))
+            body += doc.text(t, BALOO, ts, x, 230, INK, "middle") + doc.text(s, NUNITO, ss, x, 256, SUB, "middle")
         return svg(doc, w, h, body, "Shipped: " + "; ".join(f"{d} {t}" for d, t, *_ in items), css)
     w = MW
     h = 120 + len(items) * 150
@@ -1709,7 +1719,7 @@ def build(key, season, night, outdir):
         for i in range(len(DOCK)):
             variants(a, f"dock-{DOCK[i][0]}", lambda n, i=i: dock_tile(i), narrow=False)
         tiles = "\n".join(pic(f"dock-{k}", "", lab, LINKS[ln], narrow=False).replace(' width=""', ' width="104"') for k, lab, ln in DOCK)
-        hero_md = pic("hero", "100%", hero_alt, LINKS["site"], narrow=False) + '</p>\n\n<p align="center">\n' + tiles
+        hero_md = pic("hero", "100%", hero_alt, LINKS["foldyworld"], narrow=False) + '</p>\n\n<p align="center">\n' + tiles
     elif h["cuts"]:
         cuts = h["cuts"]
         parts, total = [], 0.0

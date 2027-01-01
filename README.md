@@ -1,6 +1,6 @@
 <!-- Paper Day README, hero P (Cast poster). Built by tools/build4.py from data/data.json (tools/data3.py, daily Action). -->
 
-<p align="center"><a href="https://peekafold.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-d.svg"><img src="assets/hero.svg" width="100%" alt="Paul Nguyen, mobile engineer, founder of Foldy World: Foldy and friends jumping for joy."></picture></a></p>
+<p align="center"><a href="https://foldyworld.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-d.svg"><img src="assets/hero.svg" width="100%" alt="Paul Nguyen, mobile engineer, founder of Foldy World: Foldy and friends jumping for joy."></picture></a></p>
 
 <p align="center">
 <a href="https://peekafold.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dock-peekafold-d.svg"><img src="assets/dock-peekafold.svg" width="104" alt="Peekafold"></picture></a>
@@ -26,7 +26,7 @@
 
 <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/h-now-md.svg"><source media="(max-width: 700px)" srcset="assets/h-now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/h-now-d.svg"><img src="assets/h-now.svg" width="100%" alt="Now folding. What is on my desk this week. Updated every day."></picture>
 
-<a href="https://www.youtube.com/watch?v=J3xb4ibmIdA"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Wrapped Up; Boom, Stack + Quack on the App Store: Live since Dec 31; Peel: in App Review; on my desk: Frenzy + Freeze: Android, in closed testing; Peekafold: Rain or Shine + My Busy Day; Three more games: on the workbench."></picture></a>
+<a href="https://www.youtube.com/watch?v=J3xb4ibmIdA"><picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/now-md.svg"><source media="(max-width: 700px)" srcset="assets/now-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/now-d.svg"><img src="assets/now.svg" width="100%" alt="Now folding: new Foldy Toon Wrapped Up; Boom, Stack + Quack on the App Store: Live since Dec 26–31; Peel: in App Review; on my desk: Five Foldy games: Android, in closed testing; Peekafold: Rain or Shine + My Busy Day; Stack 2.0 + three more games: on the workbench."></picture></a>
 
 <br>
 
@@ -45,7 +45,7 @@
 
 <picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/h-shipped-md.svg"><source media="(max-width: 700px)" srcset="assets/h-shipped-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/h-shipped-d.svg"><img src="assets/h-shipped.svg" width="100%" alt="02 Shipped. From the first fold to six apps live and one in App Review."></picture>
 
-<picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/shipped-md.svg"><source media="(max-width: 700px)" srcset="assets/shipped-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/shipped-d.svg"><img src="assets/shipped.svg" width="100%" alt="Shipped: Nov 7: First Foldy Toon, Peekaboo Champion; Dec 5: Peekafold, Live on the App Store; Dec 11: Google Play, Peekafold on Android; Dec 17–18: Frenzy + Freeze, Live on the App Store; Dec 26–31: Boom, Stack + Quack, Live on the App Store; next: Peel, In App Review now."></picture>
+<picture><source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="assets/shipped-md.svg"><source media="(max-width: 700px)" srcset="assets/shipped-m.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/shipped-d.svg"><img src="assets/shipped.svg" width="100%" alt="Shipped: Nov 7: First Foldy Toon, Peekaboo Champion; Dec 5: Peekafold, Live on the App Store; Dec 11: Google Play, Peekafold on Android; Dec 17–18: Frenzy + Freeze, Live on the App Store; Dec 28: foldyworld.com, Every game, one home; Dec 26–31: Three new games, Boom, Stack + Quack; next: Peel, In App Review now."></picture>
 
 <br>
 
