@@ -14,7 +14,8 @@ APP_ID = "6826731572"
 CHANNEL = "UC_mEDL3ZXxtZWT7bGbOM_0A"
 # every app of the universe: README key -> App Store id (an app in App Review has no lookup result yet)
 GAMES = dict(peekafold="6826731572", frenzy="6846454854", freeze="6846459310", boom="6851727446",
-             stack="6851093372", peel="6851737431", quack="6851750484")
+             stack="6851093372", peel="6851737431", quack="6851750484",
+             planet="6855012542")
 LOGIN = "giaBaoJS"
 VN = dt.timezone(dt.timedelta(hours=7))
 

@@ -78,6 +78,7 @@ LINKS = dict(
     stack_web="https://foldyworld.com/foldy-stack",
     peel_web="https://foldyworld.com/foldy-peel",
     quack_web="https://foldyworld.com/foldy-quack-glider",
+    planet_web="https://foldyworld.com/planet-glow-up",
 )
 EMAIL, XHANDLE = "giabaofrontend@gmail.com", "@paulNguyenJS"
 # Which games the App Store already sells (tools/data3.py looks them up twice a day); the others are in App Review.
@@ -88,7 +89,8 @@ SENT_TO_REVIEW = "2026-12-25"
 SUBTITLE = {"Peekafold": ("peekafold", "Pop-up Play Books"), "Foldy Toons": (None, "Cartoon Shorts"),
             "Foldy Frenzy": ("frenzy", "Origami Game"), "Foldy Freeze": ("freeze", "Cookie Sneak"),
             "Foldy Boom": ("boom", "Marble Pop"), "Foldy Stack": ("stack", "Snack Tower"),
-            "Foldy Peel": ("peel", "Sticker Puzzle"), "Foldy Quack": ("quack", "Paper Plane")}
+            "Foldy Peel": ("peel", "Sticker Puzzle"), "Foldy Quack": ("quack", "Paper Plane"),
+            "Planet Glow Up": ("planet", "Pimple Popping")}
 
 
 def subtitle(title):
@@ -696,7 +698,7 @@ def poster_hero(season="none", night=False):
 
 DOCK = [("peekafold", "Peekafold", "site"), ("frenzy", "Frenzy", "frenzy_web"), ("freeze", "Freeze", "freeze_web"),
         ("boom", "Boom", "boom_web"), ("quack", "Quack", "quack_web"), ("stack", "Stack", "stack_web"),
-        ("peel", "Peel", "peel_web"), ("toons", "Toons", "youtube")]
+        ("peel", "Peel", "peel_web"), ("planet", "Planet", "planet_web"), ("toons", "Toons", "youtube")]
 
 
 def dock_tile(i, narrow=False):
@@ -1080,7 +1082,10 @@ CARDS = [("Peekafold", "Pop-up books where every page is a game. No ads.", "App 
          ("Foldy Boom", "Pop marbles, feed the friends, then hear the burp.", _status("boom"), "boom", C["bubblegum"], "boom_web"),
          ("Foldy Stack", "Stack the snacks sky high. Then eat the lot.", _status("stack"), "stack", C["mint"], "stack_web"),
          ("Foldy Peel", "Peel the stickers in the right order. Dress up a friend.", _status("peel"), "peel", C["tangerine"], "peel_web"),
-         ("Foldy Quack", "Hold to climb, let go to dive. A duck on a paper plane.", _status("quack"), "quack", C["sky"], "quack_web")]
+         ("Foldy Quack", "Hold to climb, let go to dive. A duck on a paper plane.", _status("quack"), "quack", C["sky"], "quack_web"),
+         # not a Foldy game: its own art on the card, no Foldy; built for both stores, not sent in yet
+         ("Planet Glow Up", "Steam it, squeeze it, peel it. A spa for grubby little planets.",
+          "App Store · Android soon" if "planet" in LIVE else "Coming soon · iOS + Android", None, C["lilac"], "planet_web")]
 # each card: its painted plate (gen4) and where Foldy stands, in plate pixels (1536 x 1024)
 CARD_ART = {"Peekafold": dict(plate="card_peek2", foldy=(1000 + 150, 690, 400), shift=150),
             "Foldy Toons": dict(plate="card_toons2", foldy=(1010, 870, 480)),
@@ -1089,11 +1094,13 @@ CARD_ART = {"Peekafold": dict(plate="card_peek2", foldy=(1000 + 150, 690, 400), 
             "Foldy Boom": dict(plate="card_boom", foldy=(930, 930, 430), frog=(1290, 925, 250)),
             "Foldy Stack": dict(plate="card_stack", foldy=(925, 950, 450)),
             "Foldy Peel": dict(plate="card_peel", foldy=(960, 948, 450)),
-            "Foldy Quack": dict(plate="card_quack", foldy=(1000, 860, 390), duck=(1150, 400, 250))}
+            "Foldy Quack": dict(plate="card_quack", foldy=(1000, 860, 390), duck=(1150, 400, 250)),
+            "Planet Glow Up": dict(plate="card_planet")}
 SHORT = {"Peekafold": "Pop-up books where every page is a game.", "Foldy Toons": "Short cartoons starring Foldy.",
          "Foldy Frenzy": "Fold it before the clock does.", "Foldy Freeze": "Tiptoe. Freeze. Grab the cookie.",
          "Foldy Boom": "Pop marbles. Feed the friends.", "Foldy Stack": "Stack it high. Eat it all.",
-         "Foldy Peel": "Peel. Stick. Smile!", "Foldy Quack": "Hold to climb. Let go to dive."}
+         "Foldy Peel": "Peel. Stick. Smile!", "Foldy Quack": "Hold to climb. Let go to dive.",
+         "Planet Glow Up": "The spa for planets."}
 CARD_Y0, CARD_Y1 = 70, 954  # plate rows kept (the crop)
 
 
@@ -1155,6 +1162,8 @@ def boom_anim(art, k, ox, oy, X, Y, Hh):
 def card_foldy(title, k, ox, oy):
     """Foldy (and the owl) on a card plate: k = display px per plate px, (ox, oy) = plate origin on the card."""
     art = CARD_ART[title]
+    if "foldy" not in art:  # a game of its own: the plate is the whole picture
+        return "", ""
     fx, fy, fh = art["foldy"]
     X, Y, Hh = ox + fx * k, oy + (fy - CARD_Y0) * k, fh * k
     out, css = f'<ellipse cx="{X:.0f}" cy="{Y - 3:.0f}" rx="{Hh * .28:.0f}" ry="{Hh * .04:.0f}" fill="#1d1640" opacity=".28"/>', ""
@@ -1718,7 +1727,7 @@ def build(key, season, night, outdir):
         write(a / "hero-d.svg", poster_hero(season, night))
         for i in range(len(DOCK)):
             variants(a, f"dock-{DOCK[i][0]}", lambda n, i=i: dock_tile(i), narrow=False)
-        tiles = "\n".join(pic(f"dock-{k}", "", lab, LINKS[ln], narrow=False).replace(' width=""', ' width="104"') for k, lab, ln in DOCK)
+        tiles = "\n".join(pic(f"dock-{k}", "", lab, LINKS[ln], narrow=False).replace(' width=""', f' width="{min(104, 720 // len(DOCK))}"') for k, lab, ln in DOCK)  # one row on a wide GitHub page
         hero_md = pic("hero", "100%", hero_alt, LINKS["foldyworld"], narrow=False) + '</p>\n\n<p align="center">\n' + tiles
     elif h["cuts"]:
         cuts = h["cuts"]
