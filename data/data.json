@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T01:23+07:00",
+ "generated": "2027-01-01T10:38+07:00",
  "appstore": {
   "name": "Peekafold: Pop-up Play Books",
   "version": "1.2.1",
@@ -14,7 +14,7 @@
   },
   "frenzy": {
    "name": "Foldy Frenzy: Origami Game",
-   "version": "1.2.0",
+   "version": "1.4.0",
    "released": "2026-12-17"
   },
   "freeze": {
@@ -47,9 +47,9 @@
   "count_in_feed": 13
  },
  "calendar": {
-  "total": 5629,
-  "streak": 110,
-  "idle_days": 1,
+  "total": 5659,
+  "streak": 111,
+  "idle_days": 0,
   "weeks": [
    [
     0,
@@ -524,10 +524,11 @@
     69,
     15,
     37,
-    41
+    41,
+    30
    ]
   ]
  },
  "season": "none",
- "daypart": "night"
+ "daypart": "day"
 }
